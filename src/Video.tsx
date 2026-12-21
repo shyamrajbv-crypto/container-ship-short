@@ -4,6 +4,7 @@ import { ThreeCanvas } from '@remotion/three';
 import { loadFont as loadInter } from '@remotion/google-fonts/Inter';
 import { Scene } from './Scene';
 import { FPS, camAt, clamp, shotStart } from './cues';
+import { ensureRealAssets } from './realAssets';
 import words from './words.json';
 
 const inter = loadInter('normal', { weights: ['700', '900'] });
@@ -49,7 +50,7 @@ export const Video: React.FC = () => {
   const [handle] = useState(() => delayRender('fonts'));
   const [ready, setReady] = useState(false);
   useEffect(() => {
-    Promise.all([inter.waitUntilDone(), document.fonts.ready]).then(() => { setReady(true); continueRender(handle); });
+    Promise.all([inter.waitUntilDone(), document.fonts.ready, ensureRealAssets()]).then(() => { setReady(true); continueRender(handle); });
   }, [handle]);
   const props = getInputProps() as { noCaptions?: boolean; noAudio?: boolean };
   return (

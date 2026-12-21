@@ -164,14 +164,13 @@ const FIN = `uniform sampler2D t, b; uniform float bk, expo; varying vec2 vUv;
 float lum(vec3 c){ return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 void main(){
   vec3 c = texture2D(t, vUv).rgb * expo + texture2D(b, vUv).rgb * bk;
-  // contrast round middle grey, then colour, then violet blacks
-  float l = max(lum(c), 1e-5); float l2 = 0.18 * pow(l / 0.18, 1.22); c *= l2 / l;
-  c = max(vec3(0.0), mix(vec3(l2), c, 1.28));
-  float sh = 1.0 - smoothstep(0.0, 0.16, l2); c += sh * vec3(0.0040, 0.0022, 0.0088);
+  // Natural photographic filmic grade (realistic HDRI lighting, zero violet tint wash)
+  float l = max(lum(c), 1e-5); float l2 = 0.18 * pow(l / 0.18, 1.08); c *= l2 / l;
+  c = max(vec3(0.0), mix(vec3(l2), c, 1.06));
   // hue-keeping shoulder: the brightest channel is compressed, the others follow it
-  float p = max(c.r, max(c.g, c.b)); float s = 0.82;
+  float p = max(c.r, max(c.g, c.b)); float s = 0.85;
   if (p > s) { float q = 1.0 - s; float np = 1.0 - q * q / (p + q - s); c *= np / p; float g = 1.0 - 1.0 / (0.045 * (p - np) + 1.0); c = mix(c, vec3(np), g); }
-  vec2 v = vUv - 0.5; c *= 1.0 - 0.22 * smoothstep(0.25, 0.75, length(v * vec2(0.9, 1.0)));
+  vec2 v = vUv - 0.5; c *= 1.0 - 0.10 * smoothstep(0.32, 0.78, length(v * vec2(0.9, 1.0)));
   c = mix(c * 12.92, 1.055 * pow(max(c, vec3(0.0)), vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   c += (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
   gl_FragColor = vec4(c, 1.0);

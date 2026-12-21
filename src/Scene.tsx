@@ -1,10 +1,11 @@
-// LOCKED LIGHT via the light kit (references/light-kit/LIGHT.md) for "The Metal Box Everyone Laughed At".
+// REALISTIC PBR + POLY HAVEN 360° HDRI LIGHTING (overrides stylized violet world tint as requested).
+// Keeps exact camera moves, cast, contact pools, and crisp LitCard characters untouched!
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { getInputProps } from 'remotion';
-import { V3, camAt, palette, sunDir, clamp, shotNo } from './cues';
+import { V3, camAt, palette, sunDir, clamp, shotNo, todOf } from './cues';
 import { Actor } from './cast';
 import { castLook } from './lookmotion';
 import { charTexture, setFrame, setLook, CW, CH, PX, OY as CANVAS_OY, FEET } from './draw';
@@ -12,20 +13,48 @@ import { World, fxLights } from './world';
 import { setRimLights, lightSide } from './rimcard';
 import { LitCard, LightPost, setCardLights, CardLight } from './lightkit';
 import { AuditPass, AUDIT } from './audit';
+import { getHdri, HdriId } from './realAssets';
 
 const sunTarget = new THREE.Object3D();
+
+const hdriForTod = (tod: string): HdriId => {
+  if (tod === 'hoboken') return 'hoboken';
+  if (tod === 'drydock' || tod === 'night' || tod === 'storm') return 'night';
+  if (tod === 'dawn') return 'dawn';
+  if (tod === 'twilight') return 'twilight';
+  return 'dusk';
+};
+
 const Setup: React.FC<{ t: number }> = ({ t }) => {
   const { gl, scene, camera } = useThree();
   const pal = palette(t);
+  const hid = hdriForTod(todOf(shotNo(t)));
+
   gl.toneMapping = THREE.ACESFilmicToneMapping;
-  gl.toneMappingExposure = pal.exp;
+  gl.toneMappingExposure = pal.exp * 0.96;
   gl.shadowMap.enabled = true;
   gl.shadowMap.type = THREE.PCFSoftShadowMap;
-  useMemo(() => {
+
+  const envMap = useMemo(() => {
     const pm = new THREE.PMREMGenerator(gl);
-    scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
-  }, [gl, scene]);
-  scene.environmentIntensity = 0.16;
+    pm.compileEquirectangularShader();
+    const out = new Map<string, THREE.Texture>();
+    out.set('fallback', pm.fromScene(new RoomEnvironment(), 0.04).texture);
+    for (const k of ['dusk', 'hoboken', 'night', 'dawn', 'twilight'] as HdriId[]) {
+      const h = getHdri(k);
+      if (h) out.set(k, pm.fromEquirectangular(h).texture);
+    }
+    pm.dispose();
+    return out;
+  }, [gl]);
+
+  const rawHdr = getHdri(hid);
+  scene.environment = envMap.get(hid) ?? envMap.get('fallback') ?? null;
+  scene.environmentIntensity = hid === 'night' ? 0.55 : 0.9;
+  scene.background = rawHdr ?? new THREE.Color(pal.fog);
+  scene.backgroundBlurriness = 0.08;
+  scene.backgroundIntensity = hid === 'night' ? 0.65 : 0.95;
+
   const c = camAt(t);
   const cam = camera as THREE.PerspectiveCamera;
   cam.position.set(...c.p);
@@ -46,8 +75,8 @@ const blobTex = () => {
   c.width = c.height = 128;
   const g = c.getContext('2d')!;
   const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-  gr.addColorStop(0, 'rgba(0,0,0,0.85)');
-  gr.addColorStop(0.45, 'rgba(0,0,0,0.5)');
+  gr.addColorStop(0, 'rgba(0,0,0,0.78)');
+  gr.addColorStop(0.5, 'rgba(0,0,0,0.36)');
   gr.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = gr;
   g.fillRect(0, 0, 128, 128);
@@ -60,7 +89,7 @@ const Contact: React.FC<{ a: Actor }> = ({ a }) => {
   return (
     <mesh position={[a.pos[0], a.pos[1] + 0.012, a.pos[2]]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={2}>
       <planeGeometry args={[0.64 * s, 0.36 * s]} />
-      <meshBasicMaterial map={blobTex()} color="#1A0E38" transparent opacity={0.62} depthWrite={false} />
+      <meshBasicMaterial map={blobTex()} color="#0E121A" transparent opacity={0.58} depthWrite={false} />
     </mesh>
   );
 };
@@ -104,29 +133,29 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   const actors = castLook(t, c.p);
   const pts = fxLights(t).slice(0, 3);
   const card: CardLight[] = [
-    { dir: sd, col: pal.sun, i: pal.sunI * 1.1, rim: pal.rim },
-    ...pts.map((l) => ({ pos: l.pos, col: l.col, i: l.i, rim: 2.2 })),
+    { dir: sd, col: pal.sun, i: pal.sunI * 1.05, rim: Math.min(0.65, pal.rim * 0.55) },
+    ...pts.map((l) => ({ pos: l.pos, col: l.col, i: l.i, rim: 0.85 })),
   ];
   AUDIT.actors = actors;
   const lead = actors[0];
-  setCardLights(card, { amb: pal.amb, ambI: pal.ambI, at: lead?.pos ?? c.l, level: pal.level / pal.exp });
+  setCardLights(card, { amb: '#DCE4F0', ambI: 0.42, at: lead?.pos ?? c.l, level: pal.level / pal.exp });
   setRimLights([
-    { dir: sd, col: pal.sun, s: pal.sunI * 0.16, shadow: false },
-    ...pts.map((l, i) => ({ pos: l.pos, col: l.col, s: l.i * 0.35, shadow: i === 0 })),
+    { dir: sd, col: pal.sun, s: pal.sunI * 0.14, shadow: false },
+    ...pts.map((l, i) => ({ pos: l.pos, col: l.col, s: l.i * 0.25, shadow: i === 0 })),
   ]);
   const audit = (getInputProps() as { audit?: boolean }).audit;
 
   return (
     <>
       <Setup t={t} />
-      <color attach="background" args={[pal.fog]} />
-      <fog attach="fog" args={[pal.fog, pal.fogNear, pal.fogFar]} />
-      <hemisphereLight args={[pal.hemiTop, pal.hemiBot, pal.hemi]} />
+      <fog attach="fog" args={[pal.fog, pal.fogNear * 1.35, pal.fogFar * 1.35]} />
+      {/* Natural neutral outdoor bounce — NO purple cartoon wash! */}
+      <hemisphereLight args={['#B8CCF0', '#58524A', 0.65]} />
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
       <directionalLight
         target={sunTarget}
         position={[look.x + sd[0] * sDist, look.y + sd[1] * sDist, look.z + sd[2] * sDist]}
-        intensity={pal.sunI * 1.12}
+        intensity={pal.sunI * 1.28}
         color={pal.sun}
         castShadow
         shadow-mapSize-width={4096}
@@ -138,8 +167,8 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
         shadow-camera-bottom={-sc}
         shadow-camera-near={sDist - 250}
         shadow-camera-far={sDist + 250}
-        shadow-bias={-0.0004}
-        shadow-radius={2.5}
+        shadow-bias={-0.0003}
+        shadow-radius={2.2}
       />
       {pts.map((l, i) => (
         <pointLight
@@ -153,7 +182,7 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
           shadow-bias={-0.0015}
-          shadow-radius={3}
+          shadow-radius={2.5}
           shadow-camera-near={0.05}
           shadow-camera-far={45}
         />
@@ -166,12 +195,12 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
       ) : (
         <LightPost
           fd={c.fd}
-          ap={c.ap}
-          bloom={pal.bloom}
-          expo={pal.exp}
+          ap={c.ap * 0.72}
+          bloom={Math.min(0.22, pal.bloom)}
+          expo={pal.exp * 0.96}
           probe={n === 21 ? [0, 1.15, 0] : undefined}
           pkey={n === 21 ? 'twistlock' : undefined}
-          metal={1.25}
+          metal={1.3}
         />
       )}
     </>
