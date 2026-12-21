@@ -729,10 +729,10 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
           ))}
           {/* Horizontal boom reaching over the moored megaship */}
           <mesh position={[0, 21.8, -6.5]} castShadow><boxGeometry args={[2.0, 1.35, 34]} /><meshStandardMaterial color="#D85622" metalness={0.5} roughness={0.46} /></mesh>
-          {/* Elevated apex A-frame mast + diagonal tension forestay/backstay cables */}
-          <mesh position={[0, 29.8, 0]} castShadow><boxGeometry args={[1.4, 8.2, 1.4]} /><meshStandardMaterial color="#C84E1E" metalness={0.52} roughness={0.46} /></mesh>
-          <mesh position={[0, 27.8, -11.0]} rotation={[0.52, 0, 0]}><cylinderGeometry args={[0.08, 0.08, 22, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
-          <mesh position={[0, 27.8, 6.0]} rotation={[-0.75, 0, 0]}><cylinderGeometry args={[0.08, 0.08, 13, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
+          {/* Elevated apex A-frame mast connected SOLIDLY down into portal cross-girder & boom (zero gap!) */}
+          <mesh position={[0, 26.4, 0]} castShadow><boxGeometry args={[1.4, 14.0, 1.4]} /><meshStandardMaterial color="#C84E1E" metalness={0.52} roughness={0.46} /></mesh>
+          <mesh position={[0, 27.2, -9.2]} rotation={[0.88, 0, 0]}><cylinderGeometry args={[0.09, 0.09, 22, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
+          <mesh position={[0, 27.2, 5.2]} rotation={[-0.78, 0, 0]}><cylinderGeometry args={[0.09, 0.09, 14.5, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
           {/* Machinery house */}
           <mesh position={[0, 23.2, 3.0]} castShadow><boxGeometry args={[3.4, 2.6, 5.2]} /><meshStandardMaterial color="#DCE0E6" roughness={0.62} /></mesh>
           {/* Suspended trolley + cables + spreader bar */}
@@ -741,9 +741,9 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
             <mesh key={dx} position={[dx, 14.5, -11.5]}><cylinderGeometry args={[0.045, 0.045, 11.5, 6]} /><meshStandardMaterial color="#181C24" metalness={0.88} /></mesh>
           ))}
           <mesh position={[0, 8.8, -11.5]}><boxGeometry args={[3.8, 0.28, 2.3]} /><meshStandardMaterial color="#D8A028" metalness={0.7} /></mesh>
-          {/* Steel vertical antenna mast holding the red aviation beacon solidly (zero floating ball!) */}
-          <mesh position={[0, 35.1, 0]}><cylinderGeometry args={[0.06, 0.1, 2.6, 8]} /><meshStandardMaterial color="#404854" metalness={0.85} /></mesh>
-          <mesh position={[0, 36.4, 0]}><sphereGeometry args={[0.26, 12, 12]} /><meshStandardMaterial color="#FF4232" emissive="#FF3020" emissiveIntensity={Math.sin(t * 4.2 + i * 1.4) > 0.3 ? 3.8 : 0.4} /></mesh>
+          {/* Steel vertical antenna mast anchored SOLIDLY into apex mast top (y=33.4) */}
+          <mesh position={[0, 34.4, 0]}><cylinderGeometry args={[0.06, 0.1, 2.2, 8]} /><meshStandardMaterial color="#404854" metalness={0.85} /></mesh>
+          <mesh position={[0, 35.5, 0]}><sphereGeometry args={[0.24, 12, 12]} /><meshStandardMaterial color="#FF4232" emissive="#FF3020" emissiveIntensity={Math.sin(t * 4.2 + i * 1.4) > 0.3 ? 3.8 : 0.4} /></mesh>
         </group>
       ))}
       {/* Grounded Mwon closer: bolted bollard to his right, feet flush at y=0, full @mwone_ithenth label! */}
