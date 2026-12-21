@@ -63,7 +63,7 @@ export const T = {
   idiot: findWord('idiot', 1, 43.4),
   snapped: findWord('snapped', 1, 65.8),
   solid: findWord('solid', 1, 74.8),
-  sixteen: findWord('sixteen', 1, 84.3),
+  sixteen: findWord('sixteen', 1, findWord('16', 1, 99.04)),
 };
 
 // Monotone cut table (strictly increasing, guaranteed inside DURATION)

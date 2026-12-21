@@ -126,7 +126,9 @@ def main():
     t_solid = find_word("solid", 1, 74.8)
     t_houston = find_word("five", 2, 77.6)
     t_trucks = find_word("trucks", 1, 80.3)
-    t_sixteen = find_word("sixteen", 1, 84.0)
+    t_sixteen = find_word("sixteen", 1, -1.0)
+    if t_sixteen < 0:
+        t_sixteen = find_word("16", 1, 99.04)
     t_mega = find_word("cheap", 1, 87.6)
 
     # 3. Sparse music-box / pizzicato harmonic bed (drops during rain storm turn)
