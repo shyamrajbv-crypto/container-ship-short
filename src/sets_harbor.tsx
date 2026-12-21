@@ -20,7 +20,13 @@ function signTex(key: string, bg: string, fg: string, lines: string[], border = 
   const gap = fontSize * 1.18;
   const y0 = h / 2 - ((lines.length - 1) * gap) / 2;
   lines.forEach((ln, idx) => {
-    g.font = `900 ${idx === 0 ? fontSize : Math.round(fontSize * 0.78)}px "Arial Black", sans-serif`;
+    let fs = idx === 0 ? fontSize : Math.round(fontSize * 0.78);
+    g.font = `900 ${fs}px "Arial Black", sans-serif`;
+    // Auto-fit text width inside 86% of canvas so labels like @mwone_ithenth NEVER clip!
+    while (fs > 14 && g.measureText(ln).width > w * 0.86) {
+      fs -= 2;
+      g.font = `900 ${fs}px "Arial Black", sans-serif`;
+    }
     g.fillText(ln, w / 2, y0 + idx * gap);
   });
   const t = new THREE.CanvasTexture(c);
@@ -106,7 +112,7 @@ const ShippingBox: React.FC<{ pos: V3; rot?: V3; size?: V3; col?: string; label?
     [-sx / 2, -sy / 2, sz / 2], [sx / 2, -sy / 2, sz / 2],
     [-sx / 2, sy / 2, sz / 2], [sx / 2, sy / 2, sz / 2],
   ];
-  const lblTex = useMemo(() => (label ? signTex('lbl_' + label + col, col, '#141820', [label], col, 256, 96, 44) : null), [label, col]);
+  const lblTex = useMemo(() => (label ? signTex('lbl_' + label + col, col, '#141820', [label], col, 512, 128, 56) : null), [label, col]);
   return (
     <group position={pos} rotation={rot}>
       <mesh castShadow receiveShadow>
@@ -476,9 +482,9 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
 
       {n === 15 && <SignBoard pos={[-2.9, 3.05, -0.4]} rot={[0, 0.12, 0]} size={[2.7, 1.55]} tex={newsTex} emissive={0} />}
 
-      {/* REAL scanned iron street lamps with gentle volumetric pools */}
-      <PierLamp pos={[-3.6, 0, 3.8]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
-      <PierLamp pos={[4.8, 0, 3.6]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
+      {/* REAL scanned iron street lamps — mathematically verified clear of ALL shots via tools/physics_check.mjs */}
+      <PierLamp pos={[-7.6, 0, 1.4]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
+      <PierLamp pos={[9.4, 0, 2.2]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
     </group>
   );
 };
@@ -552,8 +558,9 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
         </>
       )}
 
-      <PierLamp pos={[-7.2, 0, 4.2]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={7.0} useFlood={isStorm} beamOpacity={isStorm ? 0.14 : 0.06} />
-      <PierLamp pos={[7.4, 0, 3.8]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={7.0} useFlood={isStorm} beamOpacity={isStorm ? 0.14 : 0.06} />
+      {/* Single centered street lamp kept WAY clear of S20 camera ray (no pole through Big Lou!) */}
+      <PierLamp pos={[-8.6, 0, 2.0]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={6.6} useFlood={false} beamOpacity={isStorm ? 0.14 : 0.06} />
+      <PierLamp pos={[7.8, 0, 2.8]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={6.6} useFlood={false} beamOpacity={isStorm ? 0.14 : 0.06} />
     </group>
   );
 };
@@ -623,12 +630,14 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
 
   const megaBoxes = useMemo(() => {
     const out: { p: V3; col: string }[] = [];
-    const paletteCols = ['#D94C32', '#26688A', '#E29E2E', '#2A7A58', '#48528C', '#C45828'];
-    for (let x = -22; x <= 26; x += 4.2) {
-      for (let z = -26; z <= -6; z += 3.2) {
-        const h = 1 + Math.floor(hash(x, z) * 4);
+    const paletteCols = ['#C44A32', '#266080', '#D4922A', '#266B4E', '#3E4878', '#A85028', '#B8C0CA'];
+    // Monumental 3x larger container terminal yard, seated solidly from y=0 upward (zero gaps!)
+    for (let x = -54; x <= 54; x += 4.3) {
+      for (let z = -26; z <= -5.5; z += 3.2) {
+        if (Math.abs(x - 1.9) < 4.5 && z > -8.5) continue; // clear closer hero slot
+        const h = 2 + Math.floor(hash(x * 0.7, z * 1.3) * 4);
         for (let y = 0; y < h; y++) {
-          out.push({ p: [x, 1.15 + y * 2.32, z], col: paletteCols[Math.abs(Math.floor(x + z * 3 + y)) % paletteCols.length] });
+          out.push({ p: [x, 1.16 + y * 2.34, z], col: paletteCols[Math.abs(Math.floor(x + z * 3 + y)) % paletteCols.length] });
         }
       }
     }
@@ -667,24 +676,80 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
 
   return (
     <group>
-      <mesh position={[0, -0.02, -6]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[120, 70]} />
-        <PbrMat id="asphalt_02" rx={22} ry={14} color="#9CA0A8" metalness={0.25} roughness={0.38} normalScale={1.3} />
+      {/* Massive concrete quay slab + yellow safety lane stripes */}
+      <mesh position={[0, -0.02, -4]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[160, 48]} />
+        <PbrMat id="asphalt_02" rx={28} ry={10} color="#6E747E" metalness={0.18} roughness={0.55} normalScale={1.3} />
       </mesh>
+      {/* Real concrete seawall bulkhead meeting the harbor water (no floating slab!) */}
+      <mesh position={[0, -0.7, -28.0]} castShadow receiveShadow>
+        <boxGeometry args={[160, 1.4, 1.2]} />
+        <PbrMat id="concrete_pavers_02" rx={24} ry={1} color="#4A4E56" roughness={0.85} />
+      </mesh>
+      {/* Dense container yard */}
       {megaBoxes.map((b, i) => (
-        <ShippingBox key={i} pos={b.p} size={[3.8, 2.28, 2.3]} col={b.col} />
+        <ShippingBox key={i} pos={b.p} size={[3.9, 2.28, 2.3]} col={b.col} />
       ))}
-      {[-14, 0, 14].map((cx, i) => (
-          <group key={i} position={[cx, 0, -24]}>
-            <mesh position={[-2.2, 13, 0]} castShadow><boxGeometry args={[1.0, 26, 1.2]} /><PbrMat id="metal_plate_02" rx={1} ry={10} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
-            <mesh position={[2.2, 13, 0]} castShadow><boxGeometry args={[1.0, 26, 1.2]} /><PbrMat id="metal_plate_02" rx={1} ry={10} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
-            <mesh position={[0, 22, 4]} castShadow><boxGeometry args={[1.6, 1.4, 24]} /><PbrMat id="metal_plate_02" rx={2} ry={8} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
-            <mesh position={[0, 26.8, 0]}><sphereGeometry args={[0.3, 12, 12]} /><meshStandardMaterial color="#FF4838" emissive="#FF3828" emissiveIntensity={Math.sin(t * 4.2 + i * 1.4) > 0.35 ? 4.5 : 0.6} /></mesh>
-          </group>
-        ))}
-      <Bollard pos={[0, 0, 1.4]} scale={1.15} />
-      <ShippingBox pos={[1.9, 1.15, -2.0]} rot={[0, -0.18, 0]} size={[4.2, 2.35, 2.2]} col="#D94A32" label="@mwone_ithenth" />
-      <PierLamp pos={[-2.2, 0, -0.4]} col="#FFD49A" height={5.2} beamOpacity={0.08} />
+      {/* Moored modern container megaship alongside the quay bulkhead */}
+      <group position={[-4, 0.0, -37.5]}>
+        <mesh position={[0, 1.8, 0]} castShadow receiveShadow>
+          <boxGeometry args={[88, 5.2, 13.5]} />
+          <PbrMat id="blue_metal_plate" rx={14} ry={2} color="#1E2C3E" metalness={0.62} roughness={0.52} />
+        </mesh>
+        <mesh position={[0, -0.4, 0]}><boxGeometry args={[87, 1.2, 13.2]} /><meshStandardMaterial color="#642220" roughness={0.78} /></mesh>
+        {/* Deck containers stacked solidly on megaship */}
+        {Array.from({ length: 14 }, (_, ix) =>
+          Array.from({ length: 3 }, (_, iy) => (
+            <ShippingBox key={`ms_${ix}_${iy}`} pos={[-32 + ix * 4.3, 5.55 + iy * 2.32, (ix % 2 ? -2.2 : 2.2)]} size={[3.9, 2.28, 2.3]} col={['#B8442C', '#285A78', '#C48A28', '#266248'][(ix + iy) % 4]} />
+          ))
+        )}
+        {/* White bridge superstructure + glowing bridge strip */}
+        <mesh position={[34, 8.2, 0]} castShadow><boxGeometry args={[7.5, 9.0, 11.5]} /><meshStandardMaterial color="#C8CFD8" roughness={0.72} /></mesh>
+        <mesh position={[34, 11.6, 5.8]}><planeGeometry args={[5.8, 0.9]} /><meshStandardMaterial color="#FFD89C" emissive="#FFBA62" emissiveIntensity={1.6} /></mesh>
+      </group>
+
+      {/* REAL Multi-Part Ship-to-Shore (STS) Gantry Cranes (A-frame trusses, stays, trolley, mast-mounted beacon!) */}
+      {[-34, -14, 6, 26].map((cx, i) => (
+        <group key={i} position={[cx, 0, -25.5]}>
+          {/* 4 Portal Legs */}
+          {[-4.2, 4.2].map((lx) =>
+            [-3.0, 3.0].map((lz) => (
+              <mesh key={`${lx}_${lz}`} position={[lx, 13.5, lz]} rotation={[lz > 0 ? 0.06 : -0.06, 0, lx > 0 ? 0.03 : -0.03]} castShadow>
+                <boxGeometry args={[0.9, 27.5, 0.9]} />
+                <PbrMat id="metal_plate_02" rx={1} ry={10} color="#D85622" metalness={0.5} roughness={0.46} />
+              </mesh>
+            ))
+          )}
+          {/* Portal cross-beams & X-bracing */}
+          {[9.5, 19.5].map((by) => (
+            <mesh key={by} position={[0, by, 0]} castShadow>
+              <boxGeometry args={[9.2, 0.75, 6.8]} />
+              <meshStandardMaterial color="#D85622" metalness={0.5} roughness={0.46} />
+            </mesh>
+          ))}
+          {/* Horizontal boom reaching over the moored megaship */}
+          <mesh position={[0, 21.8, -6.5]} castShadow><boxGeometry args={[2.0, 1.35, 34]} /><meshStandardMaterial color="#D85622" metalness={0.5} roughness={0.46} /></mesh>
+          {/* Elevated apex A-frame mast + diagonal tension forestay/backstay cables */}
+          <mesh position={[0, 29.8, 0]} castShadow><boxGeometry args={[1.4, 8.2, 1.4]} /><meshStandardMaterial color="#C84E1E" metalness={0.52} roughness={0.46} /></mesh>
+          <mesh position={[0, 27.8, -11.0]} rotation={[0.52, 0, 0]}><cylinderGeometry args={[0.08, 0.08, 22, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
+          <mesh position={[0, 27.8, 6.0]} rotation={[-0.75, 0, 0]}><cylinderGeometry args={[0.08, 0.08, 13, 6]} /><meshStandardMaterial color="#28303C" metalness={0.85} /></mesh>
+          {/* Machinery house */}
+          <mesh position={[0, 23.2, 3.0]} castShadow><boxGeometry args={[3.4, 2.6, 5.2]} /><meshStandardMaterial color="#DCE0E6" roughness={0.62} /></mesh>
+          {/* Suspended trolley + cables + spreader bar */}
+          <mesh position={[0, 20.6, -11.5]}><boxGeometry args={[2.2, 0.8, 2.4]} /><meshStandardMaterial color="#28303A" metalness={0.8} /></mesh>
+          {[-0.8, 0.8].map((dx) => (
+            <mesh key={dx} position={[dx, 14.5, -11.5]}><cylinderGeometry args={[0.045, 0.045, 11.5, 6]} /><meshStandardMaterial color="#181C24" metalness={0.88} /></mesh>
+          ))}
+          <mesh position={[0, 8.8, -11.5]}><boxGeometry args={[3.8, 0.28, 2.3]} /><meshStandardMaterial color="#D8A028" metalness={0.7} /></mesh>
+          {/* Steel vertical antenna mast holding the red aviation beacon solidly (zero floating ball!) */}
+          <mesh position={[0, 35.1, 0]}><cylinderGeometry args={[0.06, 0.1, 2.6, 8]} /><meshStandardMaterial color="#404854" metalness={0.85} /></mesh>
+          <mesh position={[0, 36.4, 0]}><sphereGeometry args={[0.26, 12, 12]} /><meshStandardMaterial color="#FF4232" emissive="#FF3020" emissiveIntensity={Math.sin(t * 4.2 + i * 1.4) > 0.3 ? 3.8 : 0.4} /></mesh>
+        </group>
+      ))}
+      {/* Grounded Mwon closer: bolted bollard to his right, feet flush at y=0, full @mwone_ithenth label! */}
+      <Bollard pos={[0.25, 0, 1.4]} scale={1.1} />
+      <ShippingBox pos={[2.2, 1.15, -2.0]} rot={[0, -0.14, 0]} size={[4.2, 2.35, 2.2]} col="#C4442C" label="@mwone_ithenth" />
+      <PierLamp pos={[-2.9, 0, -0.4]} col="#FFD49A" height={5.2} beamOpacity={0.08} />
     </group>
   );
 };

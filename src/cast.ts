@@ -265,11 +265,11 @@ export function castAt(t: number, _cam: V3): Actor[] {
     case 27: // Epic modern megaport aerial reveal
       break;
 
-    case 28: // Closer: Mwon on bollard, sly knowing grin, tips beanie slightly
+    case 28: // Closer: Mwon grounded solidly on the concrete quay right beside the bolted bollard!
     default: {
       const tip = act(t, T.s28 + 1.4, 0.35, 0.2);
       out.push({
-        id: id('mwon'), pos: [0.0, 0.55, 1.4], facing: 1,
+        id: id('mwon'), pos: [-0.85, 0.0, 1.4], facing: 1,
         spec: mix(MWON, face('sly', { look: 0 }), { armR: lerp(0.3, 2.55, tip), bendR: lerp(18, 95, tip) }, life(t, 0.3)),
       });
       break;

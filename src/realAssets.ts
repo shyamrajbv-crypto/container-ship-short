@@ -48,7 +48,7 @@ export type PbrTexSet = {
   aoMap?: THREE.Texture;
 };
 
-type ModelEntry = { scene: THREE.Group; size: THREE.Vector3; minY: number };
+type ModelEntry = { scene: THREE.Group; size: THREE.Vector3; minY: number; cx: number; cz: number };
 
 const gltfCache = new Map<string, ModelEntry>();
 const texCache = new Map<string, PbrTexSet>();
@@ -107,8 +107,10 @@ async function loadModel(id: ModelId) {
         root.updateMatrixWorld(true);
         const box = new THREE.Box3().setFromObject(root);
         const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
         box.getSize(size);
-        gltfCache.set(id, { scene: root, size, minY: box.min.y });
+        box.getCenter(center);
+        gltfCache.set(id, { scene: root, size, minY: box.min.y, cx: center.x, cz: center.z });
         resolve();
       },
       undefined,
@@ -176,7 +178,8 @@ export function cloneModel(id: ModelId, targetHeight?: number): THREE.Group | nu
   const clone = entry.scene.clone(true);
   const scale = targetHeight && entry.size.y > 0.001 ? targetHeight / entry.size.y : 1;
   clone.scale.setScalar(scale);
-  clone.position.y = -entry.minY * scale; // sit flush on ground y=0!
+  // Center X/Z AND flush-ground Y so multi-part kits NEVER offset poles into camera rays or float!
+  clone.position.set(-entry.cx * scale, -entry.minY * scale, -entry.cz * scale);
   wrapper.add(clone);
   return wrapper;
 }

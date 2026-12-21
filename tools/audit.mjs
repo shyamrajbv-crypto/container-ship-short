@@ -9,14 +9,15 @@ import { selectComposition, renderFrames } from '@remotion/renderer';
 const root = path.resolve(import.meta.dirname, '..');
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts') });
 const inputProps = { noAudio: true, noCaptions: true, audit: true };
-const composition = await selectComposition({ serveUrl, id: process.env.COMP || 'Film', inputProps, chromiumOptions: { gl: 'angle' } });
+const glMode = process.env.REMOTION_GL || 'swangle';
+const composition = await selectComposition({ serveUrl, id: process.env.COMP || 'Film', inputProps, chromiumOptions: { gl: glMode } });
 const a = Number(process.argv[2] ?? 0), b = Number(process.argv[3] ?? composition.durationInFrames - 1);
 const outFile = path.join(root, process.env.AUDIT_OUT || 'out/audit.jsonl');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'audit-'));
 const rows = new Map();
 await renderFrames({
   serveUrl, composition, inputProps, imageFormat: 'jpeg', jpegQuality: 10, outputDir: tmp, frameRange: [a, b],
-  concurrency: Number(process.env.CONC || 4), chromiumOptions: { gl: 'angle' }, timeoutInMilliseconds: 180000,
+  concurrency: Number(process.env.CONC || 4), chromiumOptions: { gl: glMode }, timeoutInMilliseconds: 180000,
   onStart: () => {}, onFrameUpdate: () => {},
   onBrowserLog: (l) => { if (l.text.startsWith('AUDIT ')) { const r = JSON.parse(l.text.slice(6)); rows.set(r.f, r); } },
 });

@@ -29,6 +29,7 @@ jobs:
         env:
           EDGE_VOICE: ${{ inputs.edge_voice || 'en-US-AndrewMultilingualNeural' }}
         run: |
+          node tools/physics_check.mjs
           python tools/gen_edge_tts.py
           python tools/mix_simple.py
           node tools/dump_shot_frames.mjs

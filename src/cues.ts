@@ -177,12 +177,13 @@ export const palette = (t: number): Palette => {
       };
     case 'twilight':
     default:
+      // Authentic dark blue-slate moonlit night harbor (ZERO red lava sea!)
       return {
-        skyTop: '#10183A', skyHor: '#E06E46', fog: '#48345E', fogNear: 36, fogFar: 340,
-        sun: '#FF8D52', sunI: 1.7, sunElev: 0.14, sunAz: 2.9,
-        hemiTop: '#5E6CE6', hemiBot: '#2E1848', hemi: 0.8,
-        amb: '#C0B4F0', ambI: 0.24, exp: 1.05, bloom: 0.34, level: 1.20, rim: 1.6,
-        waterCol: '#1C284C', waterDeep: '#0C1228', cloudCol: '#C87872',
+        skyTop: '#08101E', skyHor: '#182842', fog: '#122036', fogNear: 48, fogFar: 380,
+        sun: '#9AB8E0', sunI: 1.15, sunElev: 0.32, sunAz: 2.5,
+        hemiTop: '#4A6898', hemiBot: '#1E2430', hemi: 0.62,
+        amb: '#B8C6E4', ambI: 0.24, exp: 1.0, bloom: 0.08, level: 1.16, rim: 0.8,
+        waterCol: '#12243A', waterDeep: '#060E1A', cloudCol: '#24344E',
       };
   }
 };

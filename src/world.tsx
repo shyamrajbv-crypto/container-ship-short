@@ -11,8 +11,8 @@ export function fxLights(t: number): FxLight[] {
   const n = shotNo(t);
   if (n >= 4 && n <= 15) {
     return [
-      { pos: [-2.8, 5.2, 3.8], col: '#FFD8A0', i: 8.5 },
-      { pos: [5.4, 5.2, 3.6], col: '#FFD8A0', i: 8.5 },
+      { pos: [-7.6, 5.2, 1.4], col: '#FFD8A0', i: 8.5 },
+      { pos: [9.4, 5.2, 2.2], col: '#FFD8A0', i: 8.5 },
       ...(n === 9 ? [{ pos: [4.5, 1.55, 1.9] as V3, col: '#FFE0B0', i: 1.4 }] : []),
     ];
   }
@@ -25,8 +25,8 @@ export function fxLights(t: number): FxLight[] {
   }
   if (n >= 18 && n <= 20) {
     return [
-      { pos: [-6.4, 4.2, 4.2], col: '#C8DEFF', i: 11 },
-      { pos: [7.0, 4.2, 3.8], col: '#FFD296', i: 10 },
+      { pos: [-8.6, 6.2, 2.0], col: '#C8DEFF', i: 11 },
+      { pos: [7.8, 6.2, 2.8], col: '#FFD296', i: 10 },
     ];
   }
   if (n === 21) {
@@ -37,11 +37,11 @@ export function fxLights(t: number): FxLight[] {
   }
   if (n >= 27) {
     return [
-      { pos: [-1.4, 4.9, -0.4], col: '#FFD49A', i: 9.5 },
-      { pos: [0, 22, -24], col: '#FF9458', i: 32 },
+      { pos: [-2.9, 4.8, -0.4], col: '#FFD49A', i: 9.5 },
+      { pos: [0, 22, -24], col: '#8FAED4', i: 28 },
     ];
   }
-  return [{ pos: [-4.4, 6.2, 4.2], col: '#FFD8A0', i: 8.5 }];
+  return [{ pos: [-8.6, 6.2, 2.0], col: '#FFD8A0', i: 8.5 }];
 }
 
 const RainStreaks: React.FC<{ t: number }> = ({ t }) => {
@@ -67,18 +67,33 @@ const RainStreaks: React.FC<{ t: number }> = ({ t }) => {
 const DistantSkyline: React.FC<{ t: number }> = ({ t }) => {
   const pal = palette(t);
   const n = shotNo(t);
-  const col = n >= 16 && n <= 21 ? '#141E30' : n >= 27 ? '#182032' : pal.fog;
+  const isDark = (n >= 16 && n <= 21) || n >= 27;
+  const col = isDark ? '#111928' : pal.fog;
   const blds = useMemo(
-    () => Array.from({ length: 18 }, (_, i) => ({ x: -75 + i * 9, h: 10 + ((i * 17) % 24), w: 5 + (i % 3) * 2 })),
+    () => Array.from({ length: 22 }, (_, i) => ({ x: -95 + i * 9, h: 9 + ((i * 17) % 24), w: 5.5 + (i % 3) * 2.2 })),
     []
   );
   return (
-    <group position={[0, 0, -90]}>
+    <group position={[0, 0, -98]}>
+      {/* Solid grounded shoreline landmass so buildings NEVER float over water! */}
+      <mesh position={[0, -0.4, -2]} receiveShadow>
+        <boxGeometry args={[280, 2.2, 24]} />
+        <meshStandardMaterial color={isDark ? '#0C121E' : '#3C4656'} roughness={0.95} />
+      </mesh>
       {blds.map((b, i) => (
-        <mesh key={i} position={[b.x, b.h / 2 - 1, -(i % 3) * 8]}>
-          <boxGeometry args={[b.w, b.h, 5]} />
-          <meshStandardMaterial color={col} roughness={0.92} metalness={0.08} />
-        </mesh>
+        <group key={i} position={[b.x, b.h / 2 - 0.5, -(i % 3) * 6]}>
+          <mesh>
+            <boxGeometry args={[b.w, b.h, 5]} />
+            <meshStandardMaterial color={col} roughness={0.92} metalness={0.08} />
+          </mesh>
+          {/* Subtle warm distant harbor/city window pinpricks */}
+          {isDark && i % 2 === 0 && (
+            <mesh position={[0, b.h * 0.12, 2.55]}>
+              <planeGeometry args={[b.w * 0.45, 0.45]} />
+              <meshStandardMaterial color="#FFE2B0" emissive="#FFBA62" emissiveIntensity={1.2} />
+            </mesh>
+          )}
+        </group>
       ))}
     </group>
   );
