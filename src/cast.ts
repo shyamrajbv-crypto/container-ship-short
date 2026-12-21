@@ -163,7 +163,7 @@ export function castAt(t: number, _cam: V3): Actor[] {
         spec: mix(
           MCLEAN,
           n === 12 ? face('idea') : face('intent', { look: 0.55 }),
-          n === 12 ? { armR: lerp(0.8, 1.5, hit), propR: 'pencil', propL: 'paper' } : { armR: 1.9, bendR: 95 },
+          n === 12 ? { armR: lerp(0.8, 1.5, hit), propR: 'pencil', propL: 'paper', paperHead: 'BOX IDEA' } : { armR: 1.9, bendR: 95 },
           life(t, 0.2)
         ),
       });
@@ -210,10 +210,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       break;
 
-    case 17: // Welder standing solidly ON the raised spar deck (y=4.17)
+    case 17: // Welder standing solidly ON the raised spar deck ahead of bridge house (y=4.17)
       out.push({
-        id: id('wc'), pos: [-0.8, 4.17, -6.5], facing: 1,
-        spec: mix(WORKER_C, face('intent'), { lean: 0.42, armR: 1.45, propR: 'torch' }, life(t, 1.1)),
+        id: id('wc'), pos: [-0.2, 4.17, -6.2], facing: 1,
+        spec: mix(WORKER_C, face('intent'), { lean: 0.36, armR: 1.45, propR: 'torch' }, life(t, 1.1)),
       });
       break;
 

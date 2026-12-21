@@ -493,24 +493,24 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
       {/* Brass date plaque shifted cleanly to avoid blocking faces */}
       <SignBoard pos={[-7.6, 1.9, -0.6]} rot={[0, 0.35, 0]} size={[2.1, 0.95]} tex={plaqueTex} emissive={0.14} />
 
-      {/* Revolving yellow-ochre gantry crane + hoisted box #58 */}
-      <group position={[1.2, 0, -2.5]}>
-        <mesh position={[-2.8, 7.5, 0]} castShadow><boxGeometry args={[0.9, 15, 0.9]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
-        <mesh position={[2.8, 7.5, 0]} castShadow><boxGeometry args={[0.9, 15, 0.9]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
-        <mesh position={[0, 14.8, -1.5]} castShadow><boxGeometry args={[7.4, 0.9, 16]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
-        {/* Operator cab glow */}
-        <mesh position={[0, 13.6, 2.5]}><boxGeometry args={[1.8, 1.5, 1.6]} /><meshStandardMaterial color="#2C3442" roughness={0.5} /></mesh>
-        <mesh position={[0, 13.6, 3.32]}><planeGeometry args={[1.3, 0.8]} /><meshStandardMaterial color="#FFE2A8" emissive="#FFBA62" emissiveIntensity={10} toneMapped={false} /></mesh>
-        {/* Dual cables + spreader + hoisted box #58 */}
-        {!drydock && (
+      {/* Revolving yellow-ochre gantry crane + hoisted box #58 (hidden in drydock S16–S17 so welder & pipes read cleanly!) */}
+      {!drydock && (
+        <group position={[1.2, 0, -2.5]}>
+          <mesh position={[-2.8, 7.5, 0]} castShadow><boxGeometry args={[0.9, 15, 0.9]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
+          <mesh position={[2.8, 7.5, 0]} castShadow><boxGeometry args={[0.9, 15, 0.9]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
+          <mesh position={[0, 14.8, -1.5]} castShadow><boxGeometry args={[7.4, 0.9, 16]} /><meshStandardMaterial color="#D49A2A" metalness={0.55} roughness={0.46} /></mesh>
+          {/* Operator cab glow */}
+          <mesh position={[0, 13.6, 2.5]}><boxGeometry args={[1.8, 1.5, 1.6]} /><meshStandardMaterial color="#2C3442" roughness={0.5} /></mesh>
+          <mesh position={[0, 13.6, 3.32]}><planeGeometry args={[1.3, 0.8]} /><meshStandardMaterial color="#FFE2A8" emissive="#FFBA62" emissiveIntensity={10} toneMapped={false} /></mesh>
+          {/* Dual cables + spreader + hoisted box #58 */}
           <group position={[0, liftY, -1.0]}>
             <mesh position={[-1.4, 3.2, 0]}><cylinderGeometry args={[0.04, 0.04, 6.4, 6]} /><meshStandardMaterial color="#181C24" metalness={0.8} /></mesh>
             <mesh position={[1.4, 3.2, 0]}><cylinderGeometry args={[0.04, 0.04, 6.4, 6]} /><meshStandardMaterial color="#181C24" metalness={0.8} /></mesh>
             <mesh position={[0, 1.25, 0]}><boxGeometry args={[3.7, 0.18, 2.25]} /><meshStandardMaterial color="#D49A2A" metalness={0.65} roughness={0.4} /></mesh>
             <ShippingBox pos={[0, 0, 0]} size={[3.6, 2.3, 2.2]} col="#E2E8EE" label="58" />
           </group>
-        )}
-      </group>
+        </group>
+      )}
 
       {/* Drydock welding spark burst (S16–S17) */}
       {drydock && (
@@ -620,10 +620,12 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
         </mesh>
         <IdealXShip pos={[4, 0.2, -12]} t={t} showBoxes />
         <SignBoard pos={[-9.5, 4.2, -2.5]} rot={[0, 0.3, 0]} size={[4.2, 1.9]} tex={houstonSign} emissive={0.12} />
-        {/* Neatly lined 1956 semi-trucks */}
-        {Array.from({ length: 8 }, (_, i) => (
-          <SemiTruck key={i} pos={[-14 + i * 4.8, 0, 2.2]} rot={[0, Math.PI / 2, 0]} col={i % 2 ? '#C84232' : '#2E6278'} withBox={i < 5} />
-        ))}
+        {/* Neatly lined 1956 semi-trucks (clear center lane in S26 so $0.16 plate + Big Lou shock face are unobstructed!) */}
+        {Array.from({ length: 8 }, (_, i) => {
+          const tx = -14 + i * 4.8;
+          if (n === 26 && Math.abs(tx) < 5.5) return null;
+          return <SemiTruck key={i} pos={[tx, 0, 2.2]} rot={[0, Math.PI / 2, 0]} col={i % 2 ? '#C84232' : '#2E6278'} withBox={i < 5} />;
+        })}
         {/* $0.16 / TON proof plate & coins (S26) */}
         {n === 26 && (
           <group position={[0, 0.9, 1.1]}>
@@ -665,9 +667,9 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
           </group>
         );
       })}
-      {/* Closer foreground: Mwon's bollard + giant container tagged @mwone_ithenth */}
+      {/* Closer foreground: Mwon's bollard + giant container tagged @mwone_ithenth framed clearly together! */}
       <Bollard pos={[0, 0, 1.4]} scale={1.15} />
-      <ShippingBox pos={[3.1, 1.15, -0.5]} rot={[0, -0.25, 0]} size={[4.2, 2.35, 2.2]} col="#D94A32" label="@mwone_ithenth" />
+      <ShippingBox pos={[1.9, 1.15, -2.0]} rot={[0, -0.18, 0]} size={[4.2, 2.35, 2.2]} col="#D94A32" label="@mwone_ithenth" />
       <PierLamp pos={[-2.2, 0, -0.4]} col="#FFC87A" height={5.2} />
     </group>
   );

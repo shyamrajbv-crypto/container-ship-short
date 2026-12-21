@@ -301,7 +301,7 @@ export function camAt(t: number): Cam {
     // ── Set 4: Modern Twilight Megaport Aerial & Mwon Closer (S27–S28) ──
     case 27: c = mkCam(lerp3([-8, 10.5, 24], [-28, 28, 44], u), lerp3([4, 5.5, -18], [6, 3.5, -28], u), 68, 8); break;
     case 28:
-    default: c = mkCam(lerp3([-0.9, 2.25, 8.8], [-0.45, 1.9, 6.2], u), lerp3([0.4, 1.65, 1.0], [0.4, 1.72, 1.0], u), 56, 12); break;
+    default: c = mkCam(lerp3([-0.7, 2.2, 9.6], [-0.25, 1.9, 7.0], u), lerp3([0.8, 1.65, 0.2], [0.8, 1.72, 0.2], u), 56, 12); break;
   }
   const j = joltAt(t);
   return { ...c, p: [c.p[0] + j[0], c.p[1] + j[1], c.p[2]], l: [c.l[0] + j[0] * 0.5, c.l[1] + j[1] * 0.5, c.l[2]] };
