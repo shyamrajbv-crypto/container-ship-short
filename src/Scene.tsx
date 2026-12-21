@@ -196,7 +196,7 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
         <LightPost
           fd={c.fd}
           ap={c.ap * 0.72}
-          bloom={Math.min(0.22, pal.bloom)}
+          bloom={n >= 16 && n <= 20 ? 0.12 : Math.min(0.18, pal.bloom)}
           expo={pal.exp * 0.96}
           probe={n === 21 ? [0, 1.15, 0] : undefined}
           pkey={n === 21 ? 'twistlock' : undefined}

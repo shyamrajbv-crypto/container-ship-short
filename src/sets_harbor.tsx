@@ -110,7 +110,7 @@ const ShippingBox: React.FC<{ pos: V3; rot?: V3; size?: V3; col?: string; label?
     <group position={pos} rotation={rot}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[sx, sy, sz]} />
-        <PbrMat id="container_side" rx={1} ry={1} color={col} metalness={0.58} roughness={0.62} normalScale={1.35} />
+        <PbrMat id="corrugated_iron_02" rx={1.5} ry={1} color={col} metalness={0.62} roughness={0.52} normalScale={1.6} />
       </mesh>
       {/* Top & bottom structural box rails */}
       <mesh position={[0, sy / 2, 0]} castShadow><boxGeometry args={[sx + 0.06, 0.1, sz + 0.06]} /><meshStandardMaterial color="#2C323B" metalness={0.78} roughness={0.42} /></mesh>
@@ -189,9 +189,9 @@ const PierLamp: React.FC<{ pos: V3; col?: string; height?: number; useFlood?: bo
     ) : (
       <GltfProp id="street_lamp_01" pos={[0, 0, 0]} height={height} />
     )}
-    <mesh position={[0, useFlood ? height * 0.48 : height - 0.35, 0]}>
-      <sphereGeometry args={[0.14, 12, 12]} />
-      <meshStandardMaterial color={col} emissive={col} emissiveIntensity={10} toneMapped={false} />
+    <mesh position={[0, useFlood ? height * 0.50 : height - 0.35, 0]}>
+      <sphereGeometry args={[0.12, 12, 12]} />
+      <meshStandardMaterial color={col} emissive={col} emissiveIntensity={4.2} toneMapped={false} />
     </mesh>
   </group>
 );
@@ -330,8 +330,8 @@ const IdealXShip: React.FC<{ pos: V3; t: number; showBoxes?: boolean; drydock?: 
       ))}
       {/* Midship bridge house + railings + portholes */}
       <group position={[2.2, 6.2, 0]}>
-        <mesh castShadow receiveShadow><boxGeometry args={[5.4, 4.2, 9.6]} /><PbrMat id="metal_plate_02" rx={2} ry={2} color="#E2E6EC" metalness={0.22} roughness={0.58} /></mesh>
-        <mesh position={[0, 2.7, 0]} castShadow><boxGeometry args={[3.8, 1.4, 7.2]} /><meshStandardMaterial color="#ECEFF4" roughness={0.56} /></mesh>
+        <mesh castShadow receiveShadow><boxGeometry args={[5.4, 4.2, 9.6]} /><PbrMat id="metal_plate_02" rx={2} ry={2} color="#B8BEC6" metalness={0.18} roughness={0.82} /></mesh>
+        <mesh position={[0, 2.7, 0]} castShadow><boxGeometry args={[3.8, 1.4, 7.2]} /><meshStandardMaterial color="#C8CED4" roughness={0.82} /></mesh>
         {/* Brass porthole windows */}
         {[-2.2, -0.75, 0.75, 2.2].map((wz, i) => (
           <mesh key={i} position={[1.92, 2.75, wz]} rotation={[0, Math.PI / 2, 0]}>
@@ -412,15 +412,15 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
         </group>
         <group position={[1.4, 8.6, 2.2]} rotation={[netSway, 0, netSway * 0.7]}>
           <mesh position={[0, -2.5, 0]}><cylinderGeometry args={[0.03, 0.03, 5.0, 8]} /><meshStandardMaterial color="#C8B488" roughness={0.92} /></mesh>
-          <GltfProp id="cement_bag" pos={[0, -5.65, 0]} height={0.95} scale={1.8} />
-          <mesh position={[0, -5.2, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.75, 0.04, 8, 18]} /><meshStandardMaterial color="#6E5434" roughness={0.95} /></mesh>
+          <GltfProp id="wooden_military_crate" pos={[0, -5.55, 0]} height={0.98} />
+          <mesh position={[0, -5.1, 0]} rotation={[Math.PI / 2, 0, 0]}><torusGeometry args={[0.62, 0.035, 8, 18]} /><meshStandardMaterial color="#6E5434" roughness={0.95} /></mesh>
         </group>
       </group>
 
       {/* REAL Scanned Poly Haven Cargo Props (actual nail heads, iron hoops, plank seams!) */}
       <GltfProp id="wine_barrel_01" pos={[1.8, 0, 2.6]} height={0.92} />
       <GltfProp id="wooden_barrels_01" pos={[2.7, 0, 2.1]} height={0.95} />
-      <GltfProp id="cement_bag" pos={[0.35, 0, 3.05]} rot={[0, 0.6, 0]} height={0.55} />
+      <GltfProp id="wooden_crate_02" pos={[0.35, 0, 3.05]} rot={[0, 0.6, 0]} height={0.62} />
       <GltfProp id="wooden_crate_01" pos={[-1.1, dropY, 1.8]} rot={[0, 0.25, t >= T.smashed ? 0.18 : 0]} height={0.98} />
       <GltfProp id="wooden_crate_02" pos={[-0.2, 0, 1.0]} rot={[0, -0.2, 0]} height={0.84} />
       <GltfProp id="wooden_military_crate" pos={[-2.9, 0, -0.4]} rot={[0, 0.4, 0]} height={0.78} />
