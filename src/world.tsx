@@ -13,7 +13,7 @@ export function fxLights(t: number): FxLight[] {
     return [
       { pos: [-2.8, 5.2, 3.8], col: '#FFCA82', i: 28 },
       { pos: [5.4, 5.2, 3.6], col: '#FFCA82', i: 26 },
-      ...(n === 9 ? [{ pos: [4.5, 1.45, 1.75] as V3, col: '#6EF09A', i: 8 }] : []),
+      ...(n === 9 ? [{ pos: [4.5, 1.55, 1.9] as V3, col: '#FFE2B0', i: 2.2 }] : []),
     ];
   }
   if (n === 16 || n === 17) {
@@ -31,8 +31,8 @@ export function fxLights(t: number): FxLight[] {
   }
   if (n === 21) {
     return [
-      { pos: [0.2, 1.3, 0.2], col: '#FFAD3B', i: 20 },
-      { pos: [-1.8, 2.6, 2.4], col: '#96CFFF', i: 30 },
+      { pos: [0.3, 1.35, 0.8], col: '#FFD59A', i: 7 },
+      { pos: [-1.8, 2.6, 2.4], col: '#96CFFF', i: 22 },
     ];
   }
   if (n >= 27) {

@@ -140,10 +140,10 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       break;
 
-    case 8: // Sneaky worker near smashed crate
+    case 8: // Sneaky worker clearly visible beside smashed crate holding bottle
       out.push({
-        id: id('wc'), pos: [-2.1, 0, 1.3], facing: 1,
-        spec: mix(WORKER_C, face('smug', { look: 0.6 }), { armR: 1.1, propR: 'bottle' }, life(t, 1.2)),
+        id: id('wc'), pos: [-2.2, 0, 2.5], facing: 1,
+        spec: mix(WORKER_C, face('smug', { look: 0.6 }), { armR: 1.15, propR: 'bottle' }, life(t, 1.2)),
       });
       break;
 
@@ -199,21 +199,21 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       break;
 
-    case 16: // Drydock shipyard — McLean firm in foreground with sparks
+    case 16: // Drydock shipyard — McLean firm in foreground with sparks behind
       out.push({
-        id: id('mclean'), pos: [-2.6, 0, 4.4], facing: 1,
+        id: id('mclean'), pos: [-3.2, 0, 5.2], facing: 1,
         spec: mix(MCLEAN, face('proud', { look: 0.3 }), { armL: 0.3, propR: 'book' }, life(t, 0.2)),
       });
       out.push({
-        id: id('wb'), pos: [1.6, 0, 2.8], facing: -1,
-        spec: mix(WORKER_B, face('intent'), { lean: 0.38, armR: 1.5, propR: 'torch' }, life(t, 1.5)),
+        id: id('wb'), pos: [0.8, 0, 2.8], facing: -1,
+        spec: mix(WORKER_B, face('intent'), { lean: 0.36, armR: 1.5, propR: 'torch' }, life(t, 1.5)),
       });
       break;
 
-    case 17: // Welder crouched along spar deck
+    case 17: // Welder standing solidly ON the raised spar deck (y=4.17)
       out.push({
-        id: id('wc'), pos: [-1.4, 3.8, 2.5], facing: 1,
-        spec: mix(WORKER_C, face('intent'), { lean: 0.45, armR: 1.45, propR: 'torch' }, life(t, 1.1)),
+        id: id('wc'), pos: [-0.8, 4.17, -6.5], facing: 1,
+        spec: mix(WORKER_C, face('intent'), { lean: 0.42, armR: 1.45, propR: 'torch' }, life(t, 1.1)),
       });
       break;
 
@@ -224,9 +224,9 @@ export function castAt(t: number, _cam: V3): Actor[] {
       });
       break;
 
-    case 19: // McLean watching box #58 swing up
+    case 19: // McLean clearly framed in foreground watching box #58 swing up
       out.push({
-        id: id('mclean'), pos: [-1.8, 0, 4.2], facing: 1,
+        id: id('mclean'), pos: [-2.8, 0, 5.8], facing: 1,
         spec: mix(MCLEAN, face('proud', { headRot: -0.22, look: 0.5 }), { armL: 0.25, armR: 0.25 }, life(t, 0.2)),
       });
       break;
@@ -255,9 +255,9 @@ export function castAt(t: number, _cam: V3): Actor[] {
     case 25: // 58 trucks sweep
       break;
 
-    case 26: // Big Lou completely shocked behind $0.16 plate
+    case 26: // Big Lou completely shocked standing clearly behind $0.16 plate
       out.push({
-        id: id('lou'), pos: [0.0, 0, -0.4], facing: 1,
+        id: id('lou'), pos: [0.0, 0, -0.8], facing: 1,
         spec: mix(BIG_LOU, face(t >= T.sixteen ? 'shock' : 'alarm'), { armL: 2.3, armR: 2.3, bendL: 20, bendR: 20 }, life(t, 0.9)),
       });
       break;

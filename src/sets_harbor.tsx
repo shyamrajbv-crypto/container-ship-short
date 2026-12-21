@@ -427,17 +427,17 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
       {/* Chalkboard DAY 1 -> DAY 7 */}
       <SignBoard pos={[2.6, 2.55, 0.2]} rot={[0, -0.35, 0]} size={[2.2, 1.1]} tex={dayBoard} emissive={0.1} />
 
-      {/* $5.86 / TON banker lamp ledger crate (S9) */}
+      {/* $5.86 / TON banker lamp ledger crate (S9) — warm gentle light so ink stays razor-sharp! */}
       <group position={[4.2, 0, 2.0]}>
         <WoodCrate pos={[0, 0, 0]} size={0.98} />
-        <mesh position={[0, 1.02, 0]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.1, 0.56]} /><meshStandardMaterial map={ledgerTex} roughness={0.7} /></mesh>
+        <mesh position={[0, 1.04, 0.08]} rotation={[-1.08, 0, 0]}><planeGeometry args={[1.25, 0.64]} /><meshStandardMaterial map={ledgerTex} roughness={0.68} /></mesh>
         {/* Banker lamp */}
-        <mesh position={[0.42, 1.25, -0.28]}><cylinderGeometry args={[0.04, 0.08, 0.5, 8]} /><meshStandardMaterial color="#C89E38" metalness={0.85} roughness={0.28} /></mesh>
-        <mesh position={[0.32, 1.48, -0.28]} rotation={[0, 0, 0.2]}><boxGeometry args={[0.34, 0.14, 0.22]} /><meshStandardMaterial color="#2CA65A" emissive="#4CE080" emissiveIntensity={4.5} toneMapped={false} /></mesh>
+        <mesh position={[0.48, 1.25, -0.28]}><cylinderGeometry args={[0.04, 0.08, 0.5, 8]} /><meshStandardMaterial color="#C89E38" metalness={0.85} roughness={0.28} /></mesh>
+        <mesh position={[0.38, 1.48, -0.28]} rotation={[0, 0, 0.2]}><boxGeometry args={[0.34, 0.14, 0.22]} /><meshStandardMaterial color="#2CA65A" emissive="#4CE080" emissiveIntensity={1.6} toneMapped={false} /></mesh>
       </group>
 
-      {/* 1937 Semi truck cab (McLean sits stewing in S10–S12) */}
-      <SemiTruck pos={[-7.8, 0, 2.2]} col="#5A4638" />
+      {/* 1937 Semi truck cab shifted left so McLean (S10–S12) and Big Lou (S15) are 100% clear! */}
+      <SemiTruck pos={[-10.8, 0, 0.2]} col="#5A4638" />
 
       {/* Ghost gold trailer box floating in S13 */}
       {n === 13 && (
@@ -447,16 +447,16 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
         </mesh>
       )}
 
-      {/* Bosses boardroom table + DENIED stamp (S14) */}
+      {/* Bosses boardroom table + tilted DENIED stamp above caption band (S14) */}
       {n === 14 && (
         <group position={[6.2, 0, 2.2]}>
           <mesh position={[0, 0.78, 0]} castShadow><boxGeometry args={[4.4, 0.14, 1.4]} /><meshStandardMaterial color="#422618" roughness={0.35} metalness={0.15} /></mesh>
-          <mesh position={[0, 0.9, 0.1]} rotation={[-Math.PI / 2, 0, 0]}><planeGeometry args={[1.6, 0.85]} /><meshStandardMaterial map={deniedTex} roughness={0.6} /></mesh>
+          <mesh position={[0, 1.18, 0.25]} rotation={[-0.65, 0, 0]}><planeGeometry args={[1.7, 0.88]} /><meshStandardMaterial map={deniedTex} roughness={0.6} /></mesh>
         </group>
       )}
 
-      {/* Big headline board behind Lou in S15 */}
-      {n === 15 && <SignBoard pos={[-3.2, 2.9, -0.6]} rot={[0, 0.2, 0]} size={[2.5, 1.45]} tex={newsTex} emissive={0.12} />}
+      {/* Big headline board cleanly centered beside Lou in S15 */}
+      {n === 15 && <SignBoard pos={[-2.9, 3.05, -0.4]} rot={[0, 0.12, 0]} size={[2.7, 1.55]} tex={newsTex} emissive={0.12} />}
 
       {/* Warm hanging wharf lamps */}
       <PierLamp pos={[-3.6, 0, 3.8]} col="#FFBC6E" height={5.6} />
@@ -490,8 +490,8 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
       <ShippingBox pos={[-7.8, 1.15, -1.2]} size={[3.6, 2.3, 2.2]} col="#CFD6DE" label="58" />
       <ShippingBox pos={[-11.8, 1.15, -0.8]} size={[3.6, 2.3, 2.2]} col="#BEC8D4" />
 
-      {/* Brass date plaque */}
-      <SignBoard pos={[-5.4, 1.9, 1.4]} rot={[0, 0.35, 0]} size={[2.0, 0.9]} tex={plaqueTex} emissive={0.15} />
+      {/* Brass date plaque shifted cleanly to avoid blocking faces */}
+      <SignBoard pos={[-7.6, 1.9, -0.6]} rot={[0, 0.35, 0]} size={[2.1, 0.95]} tex={plaqueTex} emissive={0.14} />
 
       {/* Revolving yellow-ochre gantry crane + hoisted box #58 */}
       <group position={[1.2, 0, -2.5]}>
@@ -529,9 +529,9 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
         </group>
       )}
 
-      {/* Pier floodlights */}
-      <PierLamp pos={[-5.2, 0, 4.2]} col={isStorm ? '#C8E4FF' : '#FFB862'} height={7.0} />
-      <PierLamp pos={[6.8, 0, 3.8]} col={isStorm ? '#C8E4FF' : '#FFB862'} height={7.0} />
+      {/* Pier floodlights kept clear of center sightline */}
+      <PierLamp pos={[-7.2, 0, 4.2]} col={isStorm ? '#C8E4FF' : '#FFB862'} height={7.0} />
+      <PierLamp pos={[7.4, 0, 3.8]} col={isStorm ? '#C8E4FF' : '#FFB862'} height={7.0} />
     </group>
   );
 };
@@ -568,22 +568,22 @@ export const TwistLockCutawaySet: React.FC<{ t: number }> = ({ t }) => {
             <cylinderGeometry args={[0.2, 0.2, 1.1, 16]} />
             <meshStandardMaterial color="#B8C2CE" metalness={0.92} roughness={0.22} />
           </mesh>
-          {/* Elliptical locking cam head */}
+          {/* Elliptical locking cam head — controlled glow so machined steel silhouette reads razor sharp! */}
           <mesh position={[0, 0.22, 0]} scale={[1.8, 0.55, 0.85]} castShadow>
             <boxGeometry args={[0.56, 0.62, 0.62]} />
-            <meshStandardMaterial color="#D8E0EA" metalness={0.94} roughness={0.18} emissive={glowCol} emissiveIntensity={locked ? 1.8 : 0.45} />
+            <meshStandardMaterial color="#D8E0EA" metalness={0.94} roughness={0.18} emissive={glowCol} emissiveIntensity={locked ? 0.55 : 0.22} />
           </mesh>
         </group>
 
         {/* Glowing internal torque arc ring */}
         <mesh position={[0, 0.05, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
           <torusGeometry args={[0.62, 0.04, 8, 24, Math.max(0.25, rad)]} />
-          <meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={14} toneMapped={false} />
+          <meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={4.2} toneMapped={false} />
         </mesh>
       </group>
       {/* Locking lever base */}
       <mesh position={[0, 0.25, 0]}><cylinderGeometry args={[0.55, 0.62, 0.4, 16]} /><meshStandardMaterial color="#242936" metalness={0.8} roughness={0.42} /></mesh>
-      <mesh position={[0.65, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.9, 8]} /><meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={6} toneMapped={false} /></mesh>
+      <mesh position={[0.65, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.9, 8]} /><meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={2.8} toneMapped={false} /></mesh>
     </group>
   );
 };
