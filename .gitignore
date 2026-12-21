@@ -1,0 +1,8 @@
+node_modules/
+out/
+voice/edge_raw.mp3
+voice/mix_raw.wav
+voice/voice_clean.wav
+public/mix.wav
+.env
+.DS_Store

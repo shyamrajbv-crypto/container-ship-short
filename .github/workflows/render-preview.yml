@@ -1,0 +1,107 @@
+name: Render Preview (8 Parallel Workers)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      edge_voice:
+        description: "Edge TTS voice (used if voice/elevenlabs.* is absent)"
+        default: "en-US-AndrewMultilingualNeural"
+        required: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audio tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts numpy pillow
+          if [ -f voice/elevenlabs.mp3 ] || [ -f voice/elevenlabs.wav ]; then
+            pip install faster-whisper
+          fi
+      - name: Generate voice (ElevenLabs auto-detect or free Edge TTS) + word timings + mastered mix
+        env:
+          EDGE_VOICE: ${{ inputs.edge_voice || 'en-US-AndrewMultilingualNeural' }}
+        run: |
+          python tools/gen_edge_tts.py
+          python tools/mix_simple.py
+          node tools/dump_shot_frames.mjs
+      - name: Upload prepared timing & audio
+        uses: actions/upload-artifact@v4
+        with:
+          name: prep-data
+          path: |
+            src/words.json
+            out/shot_frames.json
+            public/mix.wav
+            voice/voice_clean.wav
+
+  render-stills:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep-data
+          path: .
+      - name: Install Chrome deps for headless WebGL (ANGLE)
+        run: |
+          sudo apt-get update && sudo apt-get install -y \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
+            libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 \
+            libpango-1.0-0 libcairo2 libgl1 libegl1 mesa-utils
+      - name: Install npm deps
+        run: npm install --no-audit --no-fund
+      - name: Render shard ${{ matrix.worker }}/8
+        run: node tools/render_still_chunk.mjs ${{ matrix.worker }} 8
+      - name: Upload shard stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: stills-worker-${{ matrix.worker }}
+          path: out/stills/*.png
+
+  contact-sheet:
+    needs: [prepare, render-stills]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install pillow
+      - uses: actions/download-artifact@v4
+        with:
+          name: prep-data
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: stills-worker-*
+          merge-multiple: true
+          path: out/stills
+      - name: Build labeled contact sheet
+        run: |
+          ls -la out/stills
+          python tools/make_sheet.py out/stills out/preview_sheet.png
+      - name: Upload final preview bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview-bundle
+          path: |
+            out/preview_sheet.png
+            out/stills/*.png
+            public/mix.wav
+            src/words.json

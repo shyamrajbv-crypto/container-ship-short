@@ -1,0 +1,105 @@
+name: Render Full 1080x1920 Video (12 Parallel Workers)
+
+on:
+  workflow_dispatch:
+    inputs:
+      edge_voice:
+        description: "Edge TTS voice (used if voice/elevenlabs.* is absent)"
+        default: "en-US-AndrewMultilingualNeural"
+        required: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install audio tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install edge-tts numpy
+          if [ -f voice/elevenlabs.mp3 ] || [ -f voice/elevenlabs.wav ]; then
+            pip install faster-whisper
+          fi
+      - name: Generate voice + word timings + mastered mix
+        env:
+          EDGE_VOICE: ${{ inputs.edge_voice || 'en-US-AndrewMultilingualNeural' }}
+        run: |
+          python tools/gen_edge_tts.py
+          python tools/mix_simple.py
+      - name: Upload prep data
+        uses: actions/upload-artifact@v4
+        with:
+          name: full-prep
+          path: |
+            src/words.json
+            public/mix.wav
+            voice/voice_clean.wav
+
+  render-chunks:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        worker: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-prep
+          path: .
+      - name: Install Chrome deps for headless WebGL (ANGLE)
+        run: |
+          sudo apt-get update && sudo apt-get install -y \
+            libnss3 libatk1.0-0 libatk-bridge2.0-0 libcups2 libdrm2 libxkbcommon0 \
+            libxcomposite1 libxdamage1 libxfixes3 libxrandr2 libgbm1 libasound2t64 \
+            libpango-1.0-0 libcairo2 libgl1 libegl1 mesa-utils
+      - name: Install npm deps
+        run: npm install --no-audit --no-fund
+      - name: Render chunk ${{ matrix.worker }}/12 (H.264 CRF 17, 1080x1920)
+        run: node tools/render_video_chunk.mjs ${{ matrix.worker }} 12
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.worker }}
+          path: out/chunks/*.mp4
+
+  stitch:
+    needs: [prepare, render-chunks]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: full-prep
+          path: .
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: out/chunks
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Concat chunks + mux mastered audio + verify loudness & specs
+        run: |
+          mkdir -p out/verify
+          ls -1 out/chunks/chunk_*.mp4 | sort | sed "s/^/file '/;s/$/'/" > out/concat.txt
+          cat out/concat.txt
+          ffmpeg -y -f concat -safe 0 -i out/concat.txt -i public/mix.wav \
+            -c:v copy -c:a aac -b:a 256k -shortest -movflags +faststart out/TheMetalBox_v1.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate -of default=nw=1 out/TheMetalBox_v1.mp4
+          ffmpeg -i out/TheMetalBox_v1.mp4 -af ebur128=framelog=verbose -f null - 2>&1 | tail -n 15
+          ffmpeg -y -i out/TheMetalBox_v1.mp4 -vf "fps=1/5,scale=360:640,tile=6x3" -frames:v 1 out/verify/final_sheet.jpg
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheMetalBox_v1
+          path: |
+            out/TheMetalBox_v1.mp4
+            out/verify/final_sheet.jpg
