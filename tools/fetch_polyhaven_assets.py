@@ -17,9 +17,9 @@ UA = {"User-Agent": "container-ship-short-pbr/1.0"}
 HDRIS = {
     "dusk": "industrial_sunset_02",
     "hoboken": "docklands_02",
-    "night": "modern_buildings_night",
+    "night": "rogland_moonlit_night",
     "dawn": "small_harbour_morning",
-    "twilight": "small_harbour_sunset",
+    "twilight": "lakeside_night",
 }
 
 TEXTURES = [

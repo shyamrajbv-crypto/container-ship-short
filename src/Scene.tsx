@@ -49,11 +49,14 @@ const Setup: React.FC<{ t: number }> = ({ t }) => {
   }, [gl]);
 
   const rawHdr = getHdri(hid);
+  const isNight = hid === 'night';
+  const isTwilight = hid === 'twilight';
   scene.environment = envMap.get(hid) ?? envMap.get('fallback') ?? null;
-  scene.environmentIntensity = hid === 'night' ? 0.55 : 0.9;
-  scene.background = rawHdr ?? new THREE.Color(pal.fog);
-  scene.backgroundBlurriness = 0.08;
-  scene.backgroundIntensity = hid === 'night' ? 0.65 : 0.95;
+  // Medium-lit readable moonlit night: clearly feels like night, zero crushed blacks, zero daytime wash!
+  scene.environmentIntensity = isNight ? 0.34 : isTwilight ? 0.38 : 0.72;
+  scene.background = rawHdr ?? new THREE.Color(isNight ? '#0E182A' : pal.fog);
+  scene.backgroundBlurriness = 0.06;
+  scene.backgroundIntensity = isNight ? 0.32 : isTwilight ? 0.42 : 0.85;
 
   const c = camAt(t);
   const cam = camera as THREE.PerspectiveCamera;
@@ -148,15 +151,15 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
   return (
     <>
       <Setup t={t} />
-      <fog attach="fog" args={[pal.fog, pal.fogNear * 1.35, pal.fogFar * 1.35]} />
-      {/* Natural neutral outdoor bounce — NO purple cartoon wash! */}
-      <hemisphereLight args={['#B8CCF0', '#58524A', 0.65]} />
+      <fog attach="fog" args={[n >= 16 && n <= 21 ? '#121E32' : n >= 27 ? '#161E34' : pal.fog, pal.fogNear * 1.25, pal.fogFar * 1.25]} />
+      {/* Realistic medium moonlit fill on night shots; neutral outdoor bounce on day/dusk */}
+      <hemisphereLight args={n >= 16 && n <= 21 ? ['#5B7CB0', '#242A36', 0.52] : n >= 27 ? ['#586EA0', '#282430', 0.5] : ['#B8CCF0', '#58524A', 0.58]} />
       <primitive object={sunTarget} position={[look.x, look.y, look.z]} />
       <directionalLight
         target={sunTarget}
         position={[look.x + sd[0] * sDist, look.y + sd[1] * sDist, look.z + sd[2] * sDist]}
-        intensity={pal.sunI * 1.28}
-        color={pal.sun}
+        intensity={n >= 16 && n <= 21 ? 0.95 : n >= 27 ? 1.1 : pal.sunI * 1.18}
+        color={n >= 16 && n <= 21 ? '#9FC0EE' : pal.sun}
         castShadow
         shadow-mapSize-width={4096}
         shadow-mapSize-height={4096}
@@ -196,8 +199,8 @@ export const Scene: React.FC<{ t: number; frame: number }> = ({ t, frame }) => {
         <LightPost
           fd={c.fd}
           ap={c.ap * 0.72}
-          bloom={n >= 16 && n <= 20 ? 0.12 : Math.min(0.18, pal.bloom)}
-          expo={pal.exp * 0.96}
+          bloom={n >= 16 && n <= 21 ? 0.06 : 0.05}
+          expo={pal.exp * (n >= 16 && n <= 21 ? 0.88 : 0.92)}
           probe={n === 21 ? [0, 1.15, 0] : undefined}
           pkey={n === 21 ? 'twistlock' : undefined}
           metal={1.3}

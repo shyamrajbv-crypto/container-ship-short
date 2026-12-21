@@ -62,7 +62,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: public/assets
-          key: polyhaven-cc0-1k-v1
+          key: polyhaven-cc0-1k-v2
       - name: Download free CC0 Poly Haven HDRIs, PBR textures & GLTF models
         run: python tools/fetch_polyhaven_assets.py --res 1k
       - name: Install Chrome deps for headless WebGL (ANGLE)

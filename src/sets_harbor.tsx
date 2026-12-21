@@ -4,6 +4,7 @@ import React, { useMemo } from 'react';
 import * as THREE from 'three';
 import { V3, shotNo, twistLockDeg, boxHoistY, crateDropY, clockDay, shipSway, T } from './cues';
 import { cloneModel, clonePbrSet, ModelId, TexId } from './realAssets';
+import { VolumetricBeam } from './VolumetricBeam';
 
 // ── Cached Sign Canvas Textures (crisp high-DPI text on real world boards) ───
 const signCache = new Map<string, THREE.CanvasTexture>();
@@ -71,7 +72,7 @@ const PbrMat: React.FC<{
 };
 
 const SignBoard: React.FC<{ pos: V3; rot?: V3; size: [number, number]; tex: THREE.CanvasTexture; emissive?: number }> = ({
-  pos, rot = [0, 0, 0], size, tex, emissive = 0.05,
+  pos, rot = [0, 0, 0], size, tex, emissive = 0,
 }) => (
   <group position={pos} rotation={rot}>
     <mesh castShadow receiveShadow>
@@ -180,21 +181,34 @@ const Bollard: React.FC<{ pos: V3; scale?: number }> = ({ pos, scale = 1 }) => (
 );
 
 // ── Real Street Lamp / Industrial Floodlight Tower ───────────────────────────
-const PierLamp: React.FC<{ pos: V3; col?: string; height?: number; useFlood?: boolean }> = ({
-  pos, col = '#FFE2B8', height = 6.2, useFlood = false,
-}) => (
-  <group position={pos}>
-    {useFlood ? (
-      <GltfProp id="flood_lights" pos={[0, 0, 0]} height={height * 0.55} />
-    ) : (
-      <GltfProp id="street_lamp_01" pos={[0, 0, 0]} height={height} />
-    )}
-    <mesh position={[0, useFlood ? height * 0.50 : height - 0.35, 0]}>
-      <sphereGeometry args={[0.12, 12, 12]} />
-      <meshStandardMaterial color={col} emissive={col} emissiveIntensity={4.2} toneMapped={false} />
-    </mesh>
-  </group>
-);
+const PierLamp: React.FC<{ pos: V3; col?: string; height?: number; useFlood?: boolean; beam?: boolean; beamOpacity?: number }> = ({
+  pos, col = '#FFE2B8', height = 6.2, useFlood = false, beam = true, beamOpacity = 0.09,
+}) => {
+  const lampY = useFlood ? height * 0.50 : height - 0.35;
+  return (
+    <group position={pos}>
+      {useFlood ? (
+        <GltfProp id="flood_lights" pos={[0, 0, 0]} height={height * 0.55} />
+      ) : (
+        <GltfProp id="street_lamp_01" pos={[0, 0, 0]} height={height} />
+      )}
+      <mesh position={[0, lampY, 0]}>
+        <sphereGeometry args={[0.1, 12, 12]} />
+        <meshStandardMaterial color={col} emissive={col} emissiveIntensity={1.4} />
+      </mesh>
+      {beam && (
+        <VolumetricBeam
+          pos={[0, lampY, 0]}
+          topR={0.18}
+          botR={useFlood ? 3.2 : 2.3}
+          height={lampY + 0.1}
+          color={col}
+          opacity={beamOpacity}
+        />
+      )}
+    </group>
+  );
+};
 
 // ── Detailed Multi-Part 1956 Semi-Truck (Cab, Rounded Fenders, Stacks, Axles, Bolts) ─
 const SemiTruck: React.FC<{ pos: V3; rot?: V3; col?: string; withBox?: boolean }> = ({
@@ -246,7 +260,7 @@ const SemiTruck: React.FC<{ pos: V3; rot?: V3; col?: string; withBox?: boolean }
     {[-0.72, 0.72].map((dz, i) => (
       <mesh key={i} position={[4.03, 0.9, dz]} rotation={[0, Math.PI / 2, 0]}>
         <circleGeometry args={[0.14, 16]} />
-        <meshStandardMaterial color="#FFF0CC" emissive="#FFD584" emissiveIntensity={9} toneMapped={false} />
+        <meshStandardMaterial color="#FFF0CC" emissive="#FFD584" emissiveIntensity={2.4} />
       </mesh>
     ))}
     {/* Rubber tires with steel rims & lug-nut hubs */}
@@ -336,7 +350,7 @@ const IdealXShip: React.FC<{ pos: V3; t: number; showBoxes?: boolean; drydock?: 
         {[-2.2, -0.75, 0.75, 2.2].map((wz, i) => (
           <mesh key={i} position={[1.92, 2.75, wz]} rotation={[0, Math.PI / 2, 0]}>
             <planeGeometry args={[1.05, 0.5]} />
-            <meshStandardMaterial color="#FFE6B8" emissive="#FFBA62" emissiveIntensity={6} toneMapped={false} />
+            <meshStandardMaterial color="#FFE6B8" emissive="#FFBA62" emissiveIntensity={1.6} />
           </mesh>
         ))}
         {/* Mast & radar */}
@@ -393,7 +407,7 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
           <PbrMat id="rusty_metal_02" rx={6} ry={2} color="#4A423C" metalness={0.5} roughness={0.75} />
         </mesh>
       </group>
-      <SignBoard pos={[3.5, 5.2, -6.8]} size={[4.6, 2.0]} tex={pierSign} emissive={0.08} />
+      <SignBoard pos={[3.5, 5.2, -6.8]} size={[4.6, 2.0]} tex={pierSign} emissive={0} />
 
       {/* 1937 tramp steamer silhouette across quay */}
       <group position={[-4, -0.4, -10.5]} rotation={[0, 0, shipSway(t) * 0.5]}>
@@ -431,12 +445,12 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
 
       {/* REAL standing chalkboard frame holding dynamic DAY 1 -> DAY 7 */}
       <GltfProp id="standing_chalkboard_01" pos={[2.6, 0, 0.1]} rot={[0, -0.35, 0]} height={2.35} />
-      <SignBoard pos={[2.6, 2.55, 0.2]} rot={[0, -0.35, 0]} size={[2.2, 1.1]} tex={dayBoard} emissive={0.06} />
+      <SignBoard pos={[2.6, 2.55, 0.2]} rot={[0, -0.35, 0]} size={[2.2, 1.1]} tex={dayBoard} emissive={0} />
 
-      {/* $5.86 / TON ledger crate + REAL articulated desk_lamp_arm_01! */}
+      {/* $5.86 / TON ledger crate + REAL articulated desk_lamp_arm_01 (ZERO unwanted paper glow!) */}
       <group position={[4.2, 0, 2.0]}>
         <GltfProp id="wooden_crate_01" pos={[0, 0, 0]} height={0.98} />
-        <mesh position={[0, 1.04, 0.08]} rotation={[-1.08, 0, 0]}><planeGeometry args={[1.25, 0.64]} /><meshStandardMaterial map={ledgerTex} roughness={0.68} /></mesh>
+        <mesh position={[0, 1.04, 0.08]} rotation={[-1.08, 0, 0]} receiveShadow><planeGeometry args={[1.25, 0.64]} /><meshStandardMaterial map={ledgerTex} roughness={0.86} metalness={0} /></mesh>
         <GltfProp id="desk_lamp_arm_01" pos={[0.45, 0.98, -0.28]} rot={[0, -0.8, 0]} height={0.58} />
       </group>
 
@@ -460,11 +474,11 @@ export const HobokenPierSet: React.FC<{ t: number }> = ({ t }) => {
         </group>
       )}
 
-      {n === 15 && <SignBoard pos={[-2.9, 3.05, -0.4]} rot={[0, 0.12, 0]} size={[2.7, 1.55]} tex={newsTex} emissive={0.08} />}
+      {n === 15 && <SignBoard pos={[-2.9, 3.05, -0.4]} rot={[0, 0.12, 0]} size={[2.7, 1.55]} tex={newsTex} emissive={0} />}
 
-      {/* REAL scanned iron street lamps */}
-      <PierLamp pos={[-3.6, 0, 3.8]} col="#FFE2B8" height={5.6} />
-      <PierLamp pos={[4.8, 0, 3.6]} col="#FFE2B8" height={5.6} />
+      {/* REAL scanned iron street lamps with gentle volumetric pools */}
+      <PierLamp pos={[-3.6, 0, 3.8]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
+      <PierLamp pos={[4.8, 0, 3.6]} col="#FFD8A0" height={5.6} beamOpacity={0.07} />
     </group>
   );
 };
@@ -498,7 +512,7 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
       <ShippingBox pos={[-7.8, 1.15, -1.2]} size={[3.6, 2.3, 2.2]} col="#CFD6DE" label="58" />
       <ShippingBox pos={[-11.8, 1.15, -0.8]} size={[3.6, 2.3, 2.2]} col="#BEC8D4" />
 
-      <SignBoard pos={[-7.6, 1.9, -0.6]} rot={[0, 0.35, 0]} size={[2.1, 0.95]} tex={plaqueTex} emissive={0.08} />
+      <SignBoard pos={[-7.6, 1.9, -0.6]} rot={[0, 0.35, 0]} size={[2.1, 0.95]} tex={plaqueTex} emissive={0} />
 
       {!drydock && (
         <group position={[1.2, 0, -2.5]}>
@@ -506,7 +520,9 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
           <mesh position={[2.8, 7.5, 0]} castShadow><boxGeometry args={[0.92, 15, 0.92]} /><PbrMat id="rusty_metal_02" rx={1} ry={6} color="#D49A2A" metalness={0.55} roughness={0.48} /></mesh>
           <mesh position={[0, 14.8, -1.5]} castShadow><boxGeometry args={[7.4, 0.92, 16]} /><PbrMat id="rusty_metal_02" rx={2} ry={5} color="#D49A2A" metalness={0.55} roughness={0.48} /></mesh>
           <mesh position={[0, 13.6, 2.5]}><boxGeometry args={[1.8, 1.5, 1.6]} /><meshStandardMaterial color="#2C3442" roughness={0.45} metalness={0.65} /></mesh>
-          <mesh position={[0, 13.6, 3.32]}><planeGeometry args={[1.3, 0.8]} /><meshStandardMaterial color="#FFE6B8" emissive="#FFBA62" emissiveIntensity={8} toneMapped={false} /></mesh>
+          <mesh position={[0, 13.6, 3.32]}><planeGeometry args={[1.3, 0.8]} /><meshStandardMaterial color="#FFE2B0" emissive="#FFBE6B" emissiveIntensity={1.8} /></mesh>
+          {/* Subtle gantry overhead volumetric light beam in storm/dusk */}
+          <VolumetricBeam pos={[0, 13.0, 2.5]} topR={0.4} botR={4.2} height={11} color={isStorm ? '#B8D6FF' : '#FFD49A'} opacity={isStorm ? 0.11 : 0.06} />
           <group position={[0, liftY, -1.0]}>
             <mesh position={[-1.4, 3.2, 0]}><cylinderGeometry args={[0.04, 0.04, 6.4, 8]} /><meshStandardMaterial color="#181C24" metalness={0.85} /></mesh>
             <mesh position={[1.4, 3.2, 0]}><cylinderGeometry args={[0.04, 0.04, 6.4, 8]} /><meshStandardMaterial color="#181C24" metalness={0.85} /></mesh>
@@ -521,14 +537,14 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
         <>
           <GltfProp id="portable_welding_cart" pos={[2.2, 0, 2.8]} rot={[0, -0.7, 0]} height={1.45} />
           <group position={[1.6, 2.1, 2.4]}>
-            <mesh><sphereGeometry args={[0.16, 12, 12]} /><meshStandardMaterial color="#C8EAFF" emissive="#9FD4FF" emissiveIntensity={18} toneMapped={false} /></mesh>
+            <mesh><sphereGeometry args={[0.1, 12, 12]} /><meshStandardMaterial color="#B8DCFF" emissive="#8CC6FF" emissiveIntensity={4.0} /></mesh>
             {Array.from({ length: 18 }, (_, i) => {
               const ang = (i / 18) * Math.PI * 2 + t * 4;
               const r = ((t * 5.2 + i * 0.27) % 1.8) + 0.15;
               return (
                 <mesh key={i} position={[Math.cos(ang) * r, Math.sin(ang) * r * 0.7 - r * r * 0.25, Math.sin(ang * 1.7) * 0.6]}>
-                  <sphereGeometry args={[0.042, 6, 6]} />
-                  <meshStandardMaterial color="#FFCC70" emissive="#FFAE38" emissiveIntensity={14} toneMapped={false} />
+                  <sphereGeometry args={[0.032, 6, 6]} />
+                  <meshStandardMaterial color="#FFD080" emissive="#FFA838" emissiveIntensity={3.2} />
                 </mesh>
               );
             })}
@@ -536,8 +552,8 @@ export const IdealXPierSet: React.FC<{ t: number; drydock?: boolean }> = ({ t, d
         </>
       )}
 
-      <PierLamp pos={[-7.2, 0, 4.2]} col={isStorm ? '#D8ECFF' : '#FFD49A'} height={7.0} useFlood={isStorm} />
-      <PierLamp pos={[7.4, 0, 3.8]} col={isStorm ? '#D8ECFF' : '#FFD49A'} height={7.0} useFlood={isStorm} />
+      <PierLamp pos={[-7.2, 0, 4.2]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={7.0} useFlood={isStorm} beamOpacity={isStorm ? 0.14 : 0.06} />
+      <PierLamp pos={[7.4, 0, 3.8]} col={isStorm ? '#C8DEFF' : '#FFD49A'} height={7.0} useFlood={isStorm} beamOpacity={isStorm ? 0.14 : 0.06} />
     </group>
   );
 };
@@ -547,9 +563,12 @@ export const TwistLockCutawaySet: React.FC<{ t: number }> = ({ t }) => {
   const deg = twistLockDeg(t);
   const rad = (deg * Math.PI) / 180;
   const locked = deg > 75;
-  const glowCol = locked ? '#4EFFA8' : '#FFB23C';
+  // Refined brushed-steel amber/brass indicator — ZERO neon green hurting eyes!
+  const indCol = locked ? '#E0A848' : '#8A98AC';
   return (
     <group>
+      {/* Subtle overhead volumetric inspection beam */}
+      <VolumetricBeam pos={[0, 4.2, 0.2]} topR={0.35} botR={2.8} height={4.5} color="#B8D2F2" opacity={0.10} />
       <mesh position={[0, -0.1, 0]} receiveShadow>
         <boxGeometry args={[8, 0.2, 8]} />
         <PbrMat id="metal_plate_02" rx={4} ry={4} color="#343C4A" metalness={0.82} roughness={0.42} normalScale={1.3} />
@@ -566,17 +585,17 @@ export const TwistLockCutawaySet: React.FC<{ t: number }> = ({ t }) => {
         <group position={[0, -0.1, 0]} rotation={[0, rad, 0]}>
           <mesh position={[0, -0.45, 0]} castShadow>
             <cylinderGeometry args={[0.2, 0.2, 1.1, 24]} />
-            <meshStandardMaterial color="#CCD4DE" metalness={0.96} roughness={0.18} />
+            <meshStandardMaterial color="#C8D0DA" metalness={0.94} roughness={0.22} />
           </mesh>
           <mesh position={[0, 0.22, 0]} scale={[1.8, 0.55, 0.85]} castShadow>
             <boxGeometry args={[0.56, 0.62, 0.62]} />
-            <meshStandardMaterial color="#E0E6EE" metalness={0.96} roughness={0.16} emissive={glowCol} emissiveIntensity={locked ? 0.55 : 0.22} />
+            <meshStandardMaterial color="#DCE2EA" metalness={0.94} roughness={0.2} emissive={indCol} emissiveIntensity={locked ? 0.18 : 0.04} />
           </mesh>
         </group>
 
         <mesh position={[0, 0.05, 0.1]} rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[0.62, 0.04, 12, 32, Math.max(0.25, rad)]} />
-          <meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={4.2} toneMapped={false} />
+          <torusGeometry args={[0.62, 0.032, 12, 32, Math.max(0.25, rad)]} />
+          <meshStandardMaterial color={indCol} metalness={0.6} roughness={0.35} emissive={indCol} emissiveIntensity={locked ? 0.65 : 0.25} />
         </mesh>
       </group>
       {/* Bolted base flange */}
@@ -590,7 +609,7 @@ export const TwistLockCutawaySet: React.FC<{ t: number }> = ({ t }) => {
           </mesh>
         );
       })}
-      <mesh position={[0.65, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.9, 12]} /><meshStandardMaterial color={glowCol} emissive={glowCol} emissiveIntensity={2.8} toneMapped={false} /></mesh>
+      <mesh position={[0.65, 0.28, 0]} rotation={[0, 0, Math.PI / 2]}><cylinderGeometry args={[0.07, 0.07, 0.9, 12]} /><meshStandardMaterial color={indCol} metalness={0.75} roughness={0.3} emissive={indCol} emissiveIntensity={locked ? 0.4 : 0.1} /></mesh>
     </group>
   );
 };
@@ -624,7 +643,7 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
           <PbrMat id="concrete_pavers_02" rx={16} ry={8} color="#D2CCC4" metalness={0.08} roughness={0.62} normalScale={1.3} />
         </mesh>
         <IdealXShip pos={[4, 0.2, -12]} t={t} showBoxes />
-        <SignBoard pos={[-9.5, 4.2, -2.5]} rot={[0, 0.3, 0]} size={[4.2, 1.9]} tex={houstonSign} emissive={0.08} />
+        <SignBoard pos={[-9.5, 4.2, -2.5]} rot={[0, 0.3, 0]} size={[4.2, 1.9]} tex={houstonSign} emissive={0} />
         {Array.from({ length: 8 }, (_, i) => {
           const tx = -14 + i * 4.8;
           if (n === 26 && Math.abs(tx) < 5.5) return null;
@@ -633,11 +652,11 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
         {n === 26 && (
           <group position={[0, 0.9, 1.1]}>
             <mesh position={[0, -0.45, 0]} castShadow><boxGeometry args={[2.6, 0.9, 1.4]} /><PbrMat id="rusty_metal_02" color="#342E2A" roughness={0.65} /></mesh>
-            <mesh position={[0, 0.12, 0.2]} rotation={[-0.65, 0, 0]}><planeGeometry args={[2.2, 1.1]} /><meshStandardMaterial map={plate16} roughness={0.38} metalness={0.22} emissive="#FFF8E0" emissiveMap={plate16} emissiveIntensity={0.14} /></mesh>
+            <mesh position={[0, 0.12, 0.2]} rotation={[-0.65, 0, 0]} receiveShadow><planeGeometry args={[2.2, 1.1]} /><meshStandardMaterial map={plate16} roughness={0.68} metalness={0.08} /></mesh>
             {[-0.35, 0.25].map((cx, i) => (
               <mesh key={i} position={[cx, 0.15, 0.55]} rotation={[0.4, 0, 0]} castShadow>
                 <cylinderGeometry args={[0.14, 0.14, 0.04, 20]} />
-                <meshStandardMaterial color="#E6EEF8" metalness={0.98} roughness={0.1} emissive="#D8E8FF" emissiveIntensity={1.2} />
+                <meshStandardMaterial color="#E6EEF8" metalness={0.96} roughness={0.14} />
               </mesh>
             ))}
           </group>
@@ -655,20 +674,17 @@ export const HoustonMegaportSet: React.FC<{ t: number }> = ({ t }) => {
       {megaBoxes.map((b, i) => (
         <ShippingBox key={i} pos={b.p} size={[3.8, 2.28, 2.3]} col={b.col} />
       ))}
-      {[-14, 0, 14].map((cx, i) => {
-        const blink = Math.sin(t * 4.2 + i * 1.4) > 0.35 ? 18 : 2;
-        return (
+      {[-14, 0, 14].map((cx, i) => (
           <group key={i} position={[cx, 0, -24]}>
             <mesh position={[-2.2, 13, 0]} castShadow><boxGeometry args={[1.0, 26, 1.2]} /><PbrMat id="metal_plate_02" rx={1} ry={10} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
             <mesh position={[2.2, 13, 0]} castShadow><boxGeometry args={[1.0, 26, 1.2]} /><PbrMat id="metal_plate_02" rx={1} ry={10} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
             <mesh position={[0, 22, 4]} castShadow><boxGeometry args={[1.6, 1.4, 24]} /><PbrMat id="metal_plate_02" rx={2} ry={8} color="#E85D24" metalness={0.48} roughness={0.44} /></mesh>
-            <mesh position={[0, 26.8, 0]}><sphereGeometry args={[0.35, 12, 12]} /><meshStandardMaterial color="#FF3828" emissive="#FF3828" emissiveIntensity={blink} toneMapped={false} /></mesh>
+            <mesh position={[0, 26.8, 0]}><sphereGeometry args={[0.3, 12, 12]} /><meshStandardMaterial color="#FF4838" emissive="#FF3828" emissiveIntensity={Math.sin(t * 4.2 + i * 1.4) > 0.35 ? 4.5 : 0.6} /></mesh>
           </group>
-        );
-      })}
+        ))}
       <Bollard pos={[0, 0, 1.4]} scale={1.15} />
       <ShippingBox pos={[1.9, 1.15, -2.0]} rot={[0, -0.18, 0]} size={[4.2, 2.35, 2.2]} col="#D94A32" label="@mwone_ithenth" />
-      <PierLamp pos={[-2.2, 0, -0.4]} col="#FFD49A" height={5.2} />
+      <PierLamp pos={[-2.2, 0, -0.4]} col="#FFD49A" height={5.2} beamOpacity={0.08} />
     </group>
   );
 };
