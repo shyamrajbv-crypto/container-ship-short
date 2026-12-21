@@ -61,7 +61,7 @@ def use_custom_voice(path: Path):
 async def gen_edge_tts():
     import edge_tts
     voice = os.environ.get("EDGE_VOICE", "en-US-AndrewMultilingualNeural")
-    rate = os.environ.get("EDGE_RATE", "+28%")
+    rate = os.environ.get("EDGE_RATE", "+36%")
     mp3_path = VOICE_DIR / "edge_raw.mp3"
     print(f"[voice] Generating free Edge TTS ({voice}, rate={rate})...")
     try:

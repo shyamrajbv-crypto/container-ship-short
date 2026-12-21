@@ -11,13 +11,14 @@ const root = path.resolve(import.meta.dirname, '..');
 const outDir = path.join(root, 'out', 'chunks');
 fs.mkdirSync(outDir, { recursive: true });
 
+const glMode = process.env.REMOTION_GL || 'swangle';
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts') });
 const inputProps = { noAudio: true };
 const composition = await selectComposition({
   serveUrl,
   id: 'Film',
   inputProps,
-  chromiumOptions: { gl: 'angle' },
+  chromiumOptions: { gl: glMode },
 });
 
 const total = composition.durationInFrames;
@@ -30,7 +31,7 @@ if (a > b) {
 }
 
 const outputLocation = path.join(outDir, `chunk_${String(workerIdx).padStart(2, '0')}.mp4`);
-console.log(`[worker ${workerIdx}/${totalWorkers}] Rendering frames ${a}..${b} of ${total} -> ${outputLocation}`);
+console.log(`[worker ${workerIdx}/${totalWorkers}] Rendering frames ${a}..${b} of ${total} -> ${outputLocation} (gl=${glMode})`);
 
 await renderMedia({
   serveUrl,
@@ -41,7 +42,7 @@ await renderMedia({
   outputLocation,
   inputProps,
   muted: true,
-  chromiumOptions: { gl: 'angle' },
+  chromiumOptions: { gl: glMode },
   concurrency: Number(process.env.CONC || 2),
   timeoutInMilliseconds: 300000,
 });

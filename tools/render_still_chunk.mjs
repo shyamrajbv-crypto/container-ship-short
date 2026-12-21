@@ -20,13 +20,14 @@ console.log(`[worker ${workerIdx}/${totalWorkers}] Rendering ${mine.length} stil
 
 if (mine.length === 0) process.exit(0);
 
+const glMode = process.env.REMOTION_GL || 'swangle';
 const serveUrl = await bundle({ entryPoint: path.join(root, 'src/index.ts') });
 const inputProps = { noAudio: true };
 const composition = await selectComposition({
   serveUrl,
   id: 'Film',
   inputProps,
-  chromiumOptions: { gl: 'angle' },
+  chromiumOptions: { gl: glMode },
 });
 
 for (const item of mine) {
@@ -38,7 +39,7 @@ for (const item of mine) {
     frame: f,
     output,
     inputProps,
-    chromiumOptions: { gl: 'angle' },
+    chromiumOptions: { gl: glMode },
     timeoutInMilliseconds: 180000,
   });
   console.log('wrote', output);

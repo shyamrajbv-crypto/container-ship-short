@@ -1,7 +1,7 @@
 import { Config } from '@remotion/cli/config';
 
-// ANGLE uses the real GPU through Direct3D, which is far faster for WebGL than software rendering.
-Config.setChromiumOpenGlRenderer('angle');
+// swangle (ANGLE + SwiftShader) provides full WebGL2 on headless Linux CI runners without a GPU.
+Config.setChromiumOpenGlRenderer('swangle');
 Config.setVideoImageFormat('jpeg');
 Config.setJpegQuality(92);
 Config.setConcurrency(2);
