@@ -61,10 +61,13 @@ def use_custom_voice(path: Path):
 async def gen_edge_tts():
     import edge_tts
     voice = os.environ.get("EDGE_VOICE", "en-US-AndrewMultilingualNeural")
-    rate = os.environ.get("EDGE_RATE", "+12%")
+    rate = os.environ.get("EDGE_RATE", "+28%")
     mp3_path = VOICE_DIR / "edge_raw.mp3"
     print(f"[voice] Generating free Edge TTS ({voice}, rate={rate})...")
-    comm = edge_tts.Communicate(SCRIPT, voice=voice, rate=rate)
+    try:
+        comm = edge_tts.Communicate(SCRIPT, voice=voice, rate=rate, boundary="WordBoundary")
+    except TypeError:
+        comm = edge_tts.Communicate(SCRIPT, voice=voice, rate=rate)
     words = []
     with open(mp3_path, "wb") as f:
         async for chunk in comm.stream():
@@ -84,8 +87,22 @@ async def gen_edge_tts():
         WORDS_OUT.write_text(json.dumps(words, indent=2), encoding="utf-8")
         print(f"[voice] Saved {len(words)} Edge TTS word timings -> {WORDS_OUT}")
     else:
-        print("[voice] Edge TTS returned few boundaries; falling back to faster-whisper")
-        use_custom_voice(mp3_path)
+        print("[voice] Edge TTS returned few boundaries; checking faster-whisper or rescaling existing words.json")
+        try:
+            use_custom_voice(mp3_path)
+        except Exception as exc:
+            print(f"[voice] faster-whisper unavailable ({exc}); scaling placeholder words.json to audio duration")
+            dur = float(subprocess.check_output(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(CLEAN_WAV)]
+            ).decode().strip())
+            cur = json.loads(WORDS_OUT.read_text(encoding="utf-8"))
+            old_end = max(1.0, cur[-1]["e"])
+            k = (dur - 0.15) / old_end
+            for x in cur:
+                x["s"] = round(x["s"] * k, 3)
+                x["e"] = round(x["e"] * k, 3)
+            WORDS_OUT.write_text(json.dumps(cur, indent=2), encoding="utf-8")
+            print(f"[voice] Scaled {len(cur)} words to {dur:.2f}s -> {WORDS_OUT}")
 
 
 def main():

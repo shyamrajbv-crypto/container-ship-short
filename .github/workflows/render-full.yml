@@ -18,10 +18,10 @@ jobs:
           python-version: "3.11"
       - name: Install audio tools
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install edge-tts numpy
+          command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install -q edge-tts numpy
           if [ -f voice/elevenlabs.mp3 ] || [ -f voice/elevenlabs.wav ]; then
-            pip install faster-whisper
+            pip install -q faster-whisper
           fi
       - name: Generate voice + word timings + mastered mix
         env:
